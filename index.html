@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101117">
+<meta name="theme-color" content="#f4c51e">
 <title>MądraTools</title>
 <style>
 :root{--red:#c4122f;--red-dark:#9b0d24;--ink:#1d1a1a;--paper:#f1efee;--line:#d9d4d2;--muted:#6d6664;font-family:"Helvetica Neue",Arial,sans-serif;color-scheme:light}
@@ -46,6 +46,20 @@ textarea:focus{outline:2px solid #ffdce1;outline-offset:2px}
 .footer{grid-column:1/-1;margin:0;text-align:center;color:#817a77;font-size:11px}
 @media(max-width:720px){.main{grid-template-columns:1fr;margin:16px auto}.sidebar{min-height:0}.output{min-height:360px}.top{padding:0 16px}}
  .tabs{grid-row:2;align-self:start;width:max-content;max-width:calc(100% - 24px);margin:12px auto 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;background:transparent}.tab{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:32px;height:32px;width:auto;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;border-radius:4px;font-size:12px;line-height:1;font-weight:600;letter-spacing:0}.tab.active{background:var(--red);border-color:var(--red);color:#fff}.audio-main{grid-template-columns:320px minmax(0,1fr)}.audio-sidebar{background:#24212a}.audio-output{align-items:stretch}.audio-card{width:min(560px,100%);margin:auto}.audio-card h2{margin-top:0}.audio-card p{color:var(--muted)}.audio-card audio,.audio-card video{display:block;width:min(560px,100%);aspect-ratio:1/1;object-fit:contain;background:#fff;margin:16px auto}.audio-card .download-row{display:flex;gap:8px;align-items:center}.download{display:inline-block;text-decoration:none}.audio-sidebar input{color:#fff;font-size:13px}.audio-sidebar select{width:100%;padding:10px 12px;border:1px solid #ffffffa8;border-radius:3px;background:#fff;color:var(--ink)}@media(max-width:720px){.tabs{margin-top:10px;gap:6px;flex-wrap:wrap}.tab{min-height:30px;height:30px;padding:6px 9px;font-size:12px}.audio-main{grid-template-columns:1fr}}
+
+:root{--red:#f4c51e;--red-dark:#674c00;--paper:#fbf8ee;--ink:#221c0a;--line:#e4ddc6;--muted:#776c4a}
+.sidebar,.audio-sidebar{background:var(--red);color:#2b240e}
+.subheading,.status{color:#53420d}
+.status.error{color:#762d00}.status.success{color:#443500}
+.generate{background:#fff8dc;color:var(--red-dark);border-color:#e8be2f}.generate:hover:not(:disabled){background:#ffefad}
+textarea:focus{outline-color:#9a7700}
+.audio-sidebar input{color:#2b240e}
+.progress-info{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#53420d}
+.progress-wrap{height:7px;border:1px solid #d6b43b;border-radius:8px;background:#fff8d8;overflow:hidden}
+.progress{height:100%;width:0;background:#725700;transition:width .18s linear}
+.tab.active{color:#312500}
+.vote:hover,.vote[aria-pressed=true]{border-color:var(--red-dark);color:var(--red-dark);background:#fff9e6}
+.download:hover{border-color:var(--red-dark);color:var(--red-dark)}
 </style>
 </head>
 <body>
@@ -68,7 +82,7 @@ textarea:focus{outline:2px solid #ffdce1;outline-offset:2px}
         <button class="generate" id="generate" type="submit">Generate</button>
       </form>
       <div class="status" id="status" role="status" aria-live="polite">Ready.</div>
-      <div class="progress-wrap" id="progressWrap" hidden><div class="progress" id="progress"></div></div>
+      <div class="progress-info"><span id="progressLabel">Ready.</span><span id="progressPercent">0%</span></div><div class="progress-wrap" id="progressWrap" hidden><div class="progress" id="progress"></div></div>
     </section>
     <section class="output" aria-label="Result">
       <div class="output-head"><span>Result</span><button class="download" id="download" type="button" hidden>Download PNG</button></div>
@@ -87,7 +101,7 @@ textarea:focus{outline:2px solid #ffdce1;outline-offset:2px}
     </section>
     <p class="footer">Source photos: Openverse (CC0).</p>
   </main>
-  <main class="main audio-main" id="audioPanel" role="tabpanel" aria-labelledby="audioTab" hidden><section class="sidebar audio-sidebar"><h1 class="heading">Mądra Jedynus</h1><div class="field"><label for="audioFile">Audio file</label><input id="audioFile" type="file" accept="audio/*"></div><button class="generate" id="synthesize" type="button" disabled>Create square video</button><div class="status" id="audioStatus" role="status" aria-live="polite">Ready</div></section><section class="output audio-output"><div class="audio-card"><video id="resultVideo" controls playsinline hidden></video><div class="download-row"><a class="download" id="videoDownload" hidden download="madra-jedynus-cover.webm">Download video</a></div></div></section></main>
+  <main class="main audio-main" id="audioPanel" role="tabpanel" aria-labelledby="audioTab" hidden><section class="sidebar audio-sidebar"><h1 class="heading">Mądra Jedynus</h1><div class="field"><label for="audioFile">Audio file</label><input id="audioFile" type="file" accept="audio/*"></div><button class="generate" id="synthesize" type="button" disabled>Create square video</button><div class="status" id="audioStatus" role="status" aria-live="polite">Ready</div><div class="progress-info"><span id="audioProgressLabel">Ready</span><span id="audioProgressPercent">0%</span></div><div class="progress-wrap" id="audioProgressWrap"><div class="progress" id="audioProgress"></div></div></section><section class="output audio-output"><div class="audio-card"><video id="resultVideo" controls playsinline hidden></video><div class="download-row"><a class="download" id="videoDownload" hidden download="madra-jedynus-cover.webm">Download video</a></div></div></section></main>
 </div>
 <script type="module">
 'use strict';
@@ -215,7 +229,7 @@ async function fetchImage(o){
   return null;
 }
 let progressFloor=0,progressEpoch=0;
-function setStatus(message,kind=''){$('status').textContent=message;$('status').className='status'+(kind?' '+kind:'');}
+function setStatus(message,kind=''){$('status').textContent=message;$('status').className='status'+(kind?' '+kind:'');$('progressLabel').textContent=message;}
 function resetProgress(){
   progressEpoch++;progressFloor=0;
   $('progressWrap').hidden=false;$('progress').style.width='0%';
@@ -226,7 +240,7 @@ function setProgress(value,epoch=progressEpoch){
   const bounded=Math.max(0,Math.min(100,Number(value)));
   // Monotonic: a slower parallel task can never pull the bar backwards.
   progressFloor=Math.max(progressFloor,bounded);
-  $('progressWrap').hidden=false;$('progress').style.width=progressFloor.toFixed(1)+'%';
+  $('progressWrap').hidden=false;$('progress').style.width=progressFloor.toFixed(1)+'%';$('progressPercent').textContent=Math.round(progressFloor)+'%';
 }
 function updateStage(message,value,epoch=progressEpoch){setStatus(message);if(value!==undefined)setProgress(value,epoch);}
 function createProgressCallback(start,span,epoch=progressEpoch){
@@ -677,6 +691,7 @@ function applySharedSceneTexture(ctx,seed=1){
   for(let i=0;i<d.length;i+=4){state=(state*1664525+1013904223)>>>0;const n=((state>>>24)/255-.5)*11;d[i]=128+n;d[i+1]=128+n;d[i+2]=128+n;d[i+3]=Math.min(22,Math.abs(n)*1.8);}
   octx.putImageData(im,0,0);ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.34;ctx.drawImage(overlay,0,0);ctx.restore();
 }
+function addImageWatermark(canvas){const ctx=canvas.getContext('2d');ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(-.48);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 38px Arial,sans-serif';ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.52)';ctx.fillStyle='rgba(20,18,8,.50)';ctx.strokeText('MĄDRATOOLS',0,0);ctx.fillText('MĄDRATOOLS',0,0);ctx.restore();}
 async function composeImage(size,background,subject,epoch=progressEpoch,stylePreset=pickVisualStyle(),composition=pickComposition()){
   const canvas=document.createElement('canvas');canvas.width=300;canvas.height=300;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -717,7 +732,7 @@ async function composeImage(size,background,subject,epoch=progressEpoch,stylePre
   applySharedSceneTexture(ctx,Math.floor(Math.random()*0x7fffffff));
   updateStage('Finishing…',98,epoch);
   // Wspólna analiza Oklab, posterizacja i wygładzanie wiążą tło i obiekt w jedną estetykę.
-  stylizeWithColorAnalysis(canvas,stylePreset);
+  stylizeWithColorAnalysis(canvas,stylePreset);addImageWatermark(canvas);
   return canvas;
 }
 
@@ -786,28 +801,29 @@ async function exportJedynusVideo(audioBuffer,filename,pitches,levels){
       const time=i/fps,k=Math.min(levels.length-1,Math.floor(time/hop)),pitch=pitches[k]||0,energy=levels[k]||0;
       const loudness=Math.max(0,Math.min(5,Math.round((energy-.45)*10))),voiced=pitch>0;let mouth=voiced?loudness:Math.min(1,loudness);
       if(i>0){const prevK=Math.min(levels.length-1,Math.floor(Math.max(0,time-1/fps)/hop)),prevEnergy=levels[prevK]||0,prevPitch=pitches[prevK]||0,prevLevel=prevPitch>0?Math.max(0,Math.min(5,Math.round((prevEnergy-.45)*10))):Math.min(1,Math.max(0,Math.round((prevEnergy-.45)*10)));if(Math.abs(mouth-prevLevel)>1)mouth=Math.round((mouth+prevLevel)/2);}
-      drawFrame(mouth);await videoSource.add(time,Math.min(1/fps,duration-time),{keyFrame:i===0});if(i%36===0)$('audioStatus').textContent=`Placing animation frames… ${i+1}/${frameCount}`;
+      drawFrame(mouth);await videoSource.add(time,Math.min(1/fps,duration-time),{keyFrame:i===0});if(i%12===0){$('audioStatus').textContent=`Placing animation frames… ${i+1}/${frameCount}`;setAudioProgress(80+18*i/frameCount,'Placing animation frames');}
     }
-    videoSource.close();await output.finalize();const videoBlob=new Blob([target.buffer],{type:'video/webm'});if(videoResultUrl)URL.revokeObjectURL(videoResultUrl);videoResultUrl=URL.createObjectURL(videoBlob);$('resultVideo').src=videoResultUrl;$('resultVideo').hidden=false;videoDownload.href=videoResultUrl;videoDownload.download=title.replace(/[<>:"/\\|?*]+/g,'_')+'.webm';videoDownload.textContent='Download video';videoDownload.hidden=false;$('audioStatus').textContent='Square video ready.';
+    videoSource.close();await output.finalize();const videoBlob=new Blob([target.buffer],{type:'video/webm'});if(videoResultUrl)URL.revokeObjectURL(videoResultUrl);videoResultUrl=URL.createObjectURL(videoBlob);$('resultVideo').src=videoResultUrl;$('resultVideo').hidden=false;videoDownload.href=videoResultUrl;videoDownload.download=title.replace(/[<>:"/\\|?*]+/g,'_')+'.webm';videoDownload.textContent='Download video';videoDownload.hidden=false;$('audioStatus').textContent='Square video ready.';setAudioProgress(100,'Video ready');
   }catch(error){console.error(error);videoDownload.hidden=true;$('audioStatus').textContent=error instanceof Error?error.message:'Could not create the video.';}
 }function base64Bytes(data){const raw=atob(data),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes.buffer;}
 function builtinSampleBytes(){return base64Bytes(BUILTIN_SAMPLE_BASE64);}
 function builtinVoiceBytes(){return base64Bytes(BUILTIN_VOICE_MP4);}
 let audioBytes=null,videoResultUrl='';
 const audioFile=$('audioFile'),synthButton=$('synthesize');
-audioFile.addEventListener('change',()=>{audioBytes=audioFile.files?.[0]||null;synthButton.disabled=!audioBytes;videoDownload.hidden=true;$('resultVideo').hidden=true;if(videoResultUrl)URL.revokeObjectURL(videoResultUrl);$('audioStatus').textContent='Ready';});function monoFromChannels(channels,length){const count=channels.length;if(!count)return new Float32Array(0);const out=new Float32Array(length);for(const channel of channels)for(let i=0;i<length;i++)out[i]+=channel[i]/count;return out;}
+function setAudioProgress(value,label){const pct=Math.max(0,Math.min(100,Number(value)||0));$('audioProgress').style.width=pct.toFixed(1)+'%';$('audioProgressPercent').textContent=Math.round(pct)+'%';$('audioProgressLabel').textContent=label;}
+audioFile.addEventListener('change',()=>{audioBytes=audioFile.files?.[0]||null;synthButton.disabled=!audioBytes;videoDownload.hidden=true;$('resultVideo').hidden=true;if(videoResultUrl)URL.revokeObjectURL(videoResultUrl);$('audioStatus').textContent='Ready';setAudioProgress(0,'Ready');});function monoFromChannels(channels,length){const count=channels.length;if(!count)return new Float32Array(0);const out=new Float32Array(length);for(const channel of channels)for(let i=0;i<length;i++)out[i]+=channel[i]/count;return out;}
 function estimatePitch(data,sampleRate){const factor=Math.max(1,Math.floor(sampleRate/11025)),n=Math.floor(data.length/factor);if(n<256)return 0;const x=new Float32Array(n);let mean=0;for(let i=0;i<n;i++){x[i]=data[i*factor];mean+=x[i];}mean/=n;for(let i=0;i<n;i++)x[i]-=mean;const sr=sampleRate/factor,minLag=Math.max(2,Math.floor(sr/1000)),maxLag=Math.min(Math.floor(sr/65),Math.floor(n/3)),half=Math.min(n-maxLag,768),cmnd=new Float32Array(maxLag+1);let cumulative=0;for(let lag=1;lag<=maxLag;lag++){let sum=0;for(let i=0;i<half;i+=3){const d=x[i]-x[i+lag];sum+=d*d;}cumulative+=sum;cmnd[lag]=cumulative?sum*lag/cumulative:1;}let candidate=0;for(let lag=minLag;lag<=maxLag;lag++)if(cmnd[lag]<.18){while(lag<maxLag&&cmnd[lag+1]<cmnd[lag])lag++;candidate=lag;break;}if(!candidate){let best=1;for(let lag=minLag;lag<=maxLag;lag++)if(cmnd[lag]<best){best=cmnd[lag];candidate=lag;}if(best>.38)return 0;}const a=cmnd[candidate-1]||cmnd[candidate],b=cmnd[candidate],c=cmnd[candidate+1]||b,den=2*a-4*b+2*c,offset=Math.abs(den)>1e-9?Math.max(-.5,Math.min(.5,(a-c)/den)):0;return sr/(candidate+offset);}
 function encodeWav(samples,sampleRate){const buffer=new ArrayBuffer(44+samples.length*2),view=new DataView(buffer);const write=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i));};write(0,'RIFF');view.setUint32(4,36+samples.length*2,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,samples.length*2,true);for(let i=0;i<samples.length;i++)view.setInt16(44+i*2,Math.max(-1,Math.min(1,samples[i]))*32767,true);return new Blob([buffer],{type:'audio/wav'});}
 synthButton.addEventListener('click',async()=>{
   if(!audioBytes)return;
-  synthButton.disabled=true;$('audioStatus').textContent='Analyzing the lead melody…';let ctx;
+  synthButton.disabled=true;$('audioStatus').textContent='Analyzing the lead melody…';setAudioProgress(2,'Loading audio');let ctx;
   try{
     ctx=new AudioContext();const decoded=await ctx.decodeAudioData(await audioBytes.arrayBuffer());
     const [instrument,voiceBuffer]=await Promise.all([ctx.decodeAudioData(builtinSampleBytes()),ctx.decodeAudioData(builtinVoiceBytes()).catch(()=>null)]);
-    const channels=Array.from({length:decoded.numberOfChannels},(_,ch)=>new Float32Array(decoded.getChannelData(ch))),mono=monoFromChannels(channels,decoded.length);
+    setAudioProgress(6,'Analyzing melody');const channels=Array.from({length:decoded.numberOfChannels},(_,ch)=>new Float32Array(decoded.getChannelData(ch))),mono=monoFromChannels(channels,decoded.length);
     const rate=22050,hop=.08,frame=Math.max(1024,Math.floor(decoded.sampleRate*.08)),step=Math.max(1,Math.floor(decoded.sampleRate*hop)),frames=Math.ceil(mono.length/step),levels=[],pitches=[];
-    for(let f=0;f<frames;f++){const start=f*step,end=Math.min(mono.length,start+frame);let energy=0;for(let i=start;i<end;i++)energy+=mono[i]*mono[i];const rms=Math.sqrt(energy/Math.max(1,end-start)),pitch=estimatePitch(mono.slice(start,Math.min(end,start+4096)),decoded.sampleRate);pitches.push(rms>.00035?pitch:0);levels.push(Math.max(.45,Math.min(1,rms*5)));if(f&&f%32===0){$('audioStatus').textContent='Tracking melody…';await new Promise(resolve=>setTimeout(resolve,0));}}
-    let smoothed=0;for(let i=0;i<levels.length;i++){const raw=levels[i];smoothed=raw>smoothed?smoothed*.35+raw*.65:smoothed*.82+raw*.18;levels[i]=smoothed;}
+    for(let f=0;f<frames;f++){const start=f*step,end=Math.min(mono.length,start+frame);let energy=0;for(let i=start;i<end;i++)energy+=mono[i]*mono[i];const rms=Math.sqrt(energy/Math.max(1,end-start)),pitch=estimatePitch(mono.slice(start,Math.min(end,start+4096)),decoded.sampleRate);pitches.push(rms>.00035?pitch:0);levels.push(Math.max(.45,Math.min(1,rms*5)));if(f&&f%32===0){$('audioStatus').textContent='Tracking melody…';setAudioProgress(8+24*f/frames,'Tracking pitch');await new Promise(resolve=>setTimeout(resolve,0));}}
+    let smoothed=0;for(let i=0;i<levels.length;i++){const raw=levels[i];smoothed=raw>smoothed?smoothed*.35+raw*.65:smoothed*.82+raw*.18;levels[i]=smoothed;}setAudioProgress(34,'Preparing instruments');
     const midiTrack=pitches.map(p=>p>0?Math.round(69+12*Math.log2(p/440)):0);let lastMidi=0,voicedCount=0;
     for(let f=0;f<midiTrack.length;f++){const nearby=midiTrack.slice(Math.max(0,f-1),Math.min(midiTrack.length,f+2)).filter(Boolean).sort((a,b)=>a-b);if(nearby.length>=2)midiTrack[f]=nearby[Math.floor(nearby.length/2)];if(midiTrack[f]){lastMidi=midiTrack[f];voicedCount++;}else if(lastMidi)midiTrack[f]=lastMidi;}
     if(!voicedCount)throw new Error('No clear pitched lead was detected.');
@@ -815,9 +831,9 @@ synthButton.addEventListener('click',async()=>{
     const grainLength=Math.min(Math.floor(instrumentRate*.08),instrumentData.length-sampleStart);if(grainLength<64)throw new Error('The built-in sound sample is too short.');const grain=instrumentData.slice(sampleStart,sampleStart+grainLength);
     const samplePitch=estimatePitch(grain.slice(0,Math.min(grain.length,Math.floor(instrumentRate*.08))),instrumentRate),sampleMidi=samplePitch?Math.round(69+12*Math.log2(samplePitch/440)):60;
     let voiceClip=null,voiceRate=rate,voicePitch=0;
-    if(voiceBuffer){voiceRate=voiceBuffer.sampleRate;const voiceMono=monoFromChannels(Array.from({length:voiceBuffer.numberOfChannels},(_,ch)=>voiceBuffer.getChannelData(ch)),voiceBuffer.length),voiceWindow=Math.max(512,Math.floor(voiceRate*.08)),limit=Math.min(voiceMono.length,voiceRate*20);let bestScore=0,bestStart=0;for(let s=0;s+voiceWindow<=limit;s+=Math.floor(voiceRate*.08)){const chunk=voiceMono.slice(s,s+voiceWindow);let energy=0;for(let j=0;j<chunk.length;j++)energy+=chunk[j]*chunk[j];const rms=Math.sqrt(energy/chunk.length),pitch=estimatePitch(chunk,voiceRate),score=pitch>0&&rms>.008?rms:0;if(score>bestScore){bestScore=score;bestStart=s;voicePitch=pitch;}if(s&&s%(voiceRate*2)<voiceWindow){$('audioStatus').textContent='Preparing the voice blend…';await new Promise(resolve=>setTimeout(resolve,0));}}if(bestScore>.008)voiceClip=voiceMono.slice(bestStart,bestStart+voiceWindow);}
+    if(voiceBuffer){voiceRate=voiceBuffer.sampleRate;const voiceMono=monoFromChannels(Array.from({length:voiceBuffer.numberOfChannels},(_,ch)=>voiceBuffer.getChannelData(ch)),voiceBuffer.length),voiceWindow=Math.max(512,Math.floor(voiceRate*.08)),limit=Math.min(voiceMono.length,voiceRate*20);let bestScore=0,bestStart=0;for(let s=0;s+voiceWindow<=limit;s+=Math.floor(voiceRate*.08)){const chunk=voiceMono.slice(s,s+voiceWindow);let energy=0;for(let j=0;j<chunk.length;j++)energy+=chunk[j]*chunk[j];const rms=Math.sqrt(energy/chunk.length),pitch=estimatePitch(chunk,voiceRate),score=pitch>0&&rms>.008?rms:0;if(score>bestScore){bestScore=score;bestStart=s;voicePitch=pitch;}if(s&&s%(voiceRate*2)<voiceWindow){$('audioStatus').textContent='Preparing the voice blend…';setAudioProgress(35+12*s/limit,'Preparing voice');await new Promise(resolve=>setTimeout(resolve,0));}}if(bestScore>.008)voiceClip=voiceMono.slice(bestStart,bestStart+voiceWindow);}
     const first=pitches.find(p=>p>0),base=first?Math.max(36,Math.min(84,Math.round(69+12*Math.log2(first/440)))):60,voiceMidi=voicePitch?Math.round(69+12*Math.log2(voicePitch/440)):sampleMidi,out=new Float32Array(Math.ceil(decoded.duration*rate));let phase=0,voicePhase=0;
-    for(let f=0;f<frames;f++){const from=Math.floor(f*hop*rate),to=Math.min(out.length,Math.floor((f+1)*hop*rate)),midi=midiTrack[f]||base,pitchRatio=Math.pow(2,(midi-sampleMidi)/12)*instrumentRate/rate;for(let i=from;i<to;i++){const pos=phase%grain.length,a=Math.floor(pos),b=(a+1)%grain.length,frac=pos-a;let tone=grain[a]*(1-frac)+grain[b]*frac;const fade=Math.max(1,Math.floor(instrumentRate*.008));if(pos>grain.length-fade){const mix=(pos-(grain.length-fade))/fade,hp=pos-(grain.length-fade),ha=Math.floor(hp),hb=(ha+1)%grain.length,head=grain[ha]*(1-(hp-ha))+grain[hb]*(hp-ha);tone=tone*(1-mix)+head*mix;}const local=(i-from)/Math.max(1,to-from),edge=Math.min(1,local*24,(1-local)*24),vp=voiceClip?voicePhase%voiceClip.length:0,va=Math.floor(vp),vb=voiceClip?(va+1)%voiceClip.length:0,voice=voiceClip?voiceClip[va]*(1-(vp-va))+voiceClip[vb]*(vp-va):0,voiceRatio=voiceClip?Math.pow(2,(midi-voiceMidi)/12)*voiceRate/rate:0,up=(phase*2)%grain.length,ua=Math.floor(up),ub=(ua+1)%grain.length,upper=grain[ua]*(1-(up-ua))+grain[ub]*(up-ua),fp=(phase*1.498307)%grain.length,fa=Math.floor(fp),fb=(fa+1)%grain.length,fifth=grain[fa]*(1-(fp-fa))+grain[fb]*(fp-fa),sp=i*decoded.sampleRate/rate,sa=Math.min(mono.length-1,Math.floor(sp)),sb=Math.min(mono.length-1,sa+1),source=mono[sa]*(1-(sp-sa))+mono[sb]*(sp-sa);out[i]=tone*levels[f]*edge*(voiceClip?.78:.90)+voice*levels[f]*edge*.24+fifth*levels[f]*edge*.06+upper*levels[f]*edge*.09+source*edge*.48;phase+=pitchRatio;voicePhase+=voiceRatio;}if(f&&f%64===0){$('audioStatus').textContent='Building the cover…';await new Promise(resolve=>setTimeout(resolve,0));}}
+    for(let f=0;f<frames;f++){const from=Math.floor(f*hop*rate),to=Math.min(out.length,Math.floor((f+1)*hop*rate)),midi=midiTrack[f]||base,pitchRatio=Math.pow(2,(midi-sampleMidi)/12)*instrumentRate/rate;for(let i=from;i<to;i++){const pos=phase%grain.length,a=Math.floor(pos),b=(a+1)%grain.length,frac=pos-a;let tone=grain[a]*(1-frac)+grain[b]*frac;const fade=Math.max(1,Math.floor(instrumentRate*.008));if(pos>grain.length-fade){const mix=(pos-(grain.length-fade))/fade,hp=pos-(grain.length-fade),ha=Math.floor(hp),hb=(ha+1)%grain.length,head=grain[ha]*(1-(hp-ha))+grain[hb]*(hp-ha);tone=tone*(1-mix)+head*mix;}const local=(i-from)/Math.max(1,to-from),edge=Math.min(1,local*24,(1-local)*24),vp=voiceClip?voicePhase%voiceClip.length:0,va=Math.floor(vp),vb=voiceClip?(va+1)%voiceClip.length:0,voice=voiceClip?voiceClip[va]*(1-(vp-va))+voiceClip[vb]*(vp-va):0,voiceRatio=voiceClip?Math.pow(2,(midi-voiceMidi)/12)*voiceRate/rate:0,up=(phase*2)%grain.length,ua=Math.floor(up),ub=(ua+1)%grain.length,upper=grain[ua]*(1-(up-ua))+grain[ub]*(up-ua),fp=(phase*1.498307)%grain.length,fa=Math.floor(fp),fb=(fa+1)%grain.length,fifth=grain[fa]*(1-(fp-fa))+grain[fb]*(fp-fa),sp=i*decoded.sampleRate/rate,sa=Math.min(mono.length-1,Math.floor(sp)),sb=Math.min(mono.length-1,sa+1),source=mono[sa]*(1-(sp-sa))+mono[sb]*(sp-sa);out[i]=tone*levels[f]*edge*(voiceClip?.78:.90)+voice*levels[f]*edge*.24+fifth*levels[f]*edge*.06+upper*levels[f]*edge*.09+source*edge*.48;phase+=pitchRatio;voicePhase+=voiceRatio;}if(f&&f%64===0){$('audioStatus').textContent='Building the cover…';setAudioProgress(49+27*f/frames,'Synthesizing melody');await new Promise(resolve=>setTimeout(resolve,0));}}
     const videoAudio=ctx.createBuffer(1,out.length,rate);videoAudio.copyToChannel(out,0);await exportJedynusVideo(videoAudio,audioBytes?.name||'Mądra Jedynus',pitches,levels);
   }catch(error){console.error(error);$('audioStatus').textContent='Could not create the square video.';}finally{if(ctx)await ctx.close();synthButton.disabled=!audioBytes;}
 });
@@ -825,4 +841,6 @@ window.addEventListener('beforeunload',()=>{activeUrls.forEach(u=>URL.revokeObje
 </script>
 </body>
 </html>
+
+
 
