@@ -382,10 +382,17 @@ async function makeCutout(blob,mask){
   const scaledMask=document.createElement('canvas');scaledMask.width=w;scaledMask.height=h;
   const smctx=scaledMask.getContext('2d',{willReadFrequently:true});smctx.drawImage(mc,0,0,w,h);
   const mdata=smctx.getImageData(0,0,w,h).data;const pixels=sctx.getImageData(0,0,w,h);
+  // Segmentation occasionally returns the broad background region as the bright mask.
+  // Detect that polarity by comparing edge coverage with the image center and flip it.
+  let maskTotal=0,maskWhite=0,edgeTotal=0,edgeSum=0,centerTotal=0,centerSum=0;
+  const edgeX=Math.max(2,Math.round(w*.035)),edgeY=Math.max(2,Math.round(h*.035));
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const alpha=mdata[(y*w+x)*4+3];maskTotal++;if(alpha>127)maskWhite++;if(x<edgeX||x>=w-edgeX||y<edgeY||y>=h-edgeY){edgeSum+=alpha;edgeTotal++;}else if(x>w*.2&&x<w*.8&&y>h*.2&&y<h*.8){centerSum+=alpha;centerTotal++;}}
+  const maskCoverage=maskWhite/Math.max(1,maskTotal),edgeMean=edgeSum/Math.max(1,edgeTotal),centerMean=centerSum/Math.max(1,centerTotal);
+  const invertMask=(maskCoverage>.58&&edgeMean>centerMean+18)||(maskCoverage>.9&&edgeMean>180);
   let minX=w,minY=h,maxX=-1,maxY=-1,found=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const i=(y*w+x)*4;let a=mdata[i+3];
-    // Delikatny próg odrzuca pojedyncze piksele szumu, pozostawiając krawędzie obiektu.
+    const i=(y*w+x)*4;let a=mdata[i+3];if(invertMask)a=255-a;
+    // Delikatny próg odrzuca szum po korekcie maski, zachowując krawędzie obiektu.
     if(a<28)a=0;pixels.data[i+3]=a;
     if(a>35){found++;if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;}
   }
