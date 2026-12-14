@@ -61,7 +61,7 @@ textarea:focus{outline-color:#9a7700}
 .progress{height:100%;width:0;background:#725700;transition:width .18s linear}
 .generate,.generate:disabled{background:#ffe27a;color:#443300;border-color:#f1c83e;opacity:1;cursor:pointer}.generate:hover:not(:disabled){background:#ffedab}.generate:disabled{background:#ffe99b;color:#594b24;cursor:default}
 .status,.progress-info,.top,.output-head,.footer,.brand{font-family:"Comic Sans MS","Comic Sans",cursive}
-.upload-control{position:relative}.upload-control input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.media-drop{display:flex;flex-direction:column;align-items:center;gap:7px;padding:17px 12px;border:1px dashed #876d12;border-radius:8px;background:#fff9df;color:#453700;text-align:center;cursor:pointer}.media-drop:hover,.media-drop.dragover{background:#ffefad;border-color:#554000}.media-drop b{font-size:13px}.media-drop small,#mediaFileList{font-size:11px;color:#625522}.media-drop .upload-icon{font-size:22px}.upload-control small{display:block;margin-top:6px;line-height:1.4}
+.training-open{width:100%;margin:12px 0 14px;padding:10px 12px;border:1px solid #b98f00;border-radius:4px;background:#fff3a6;color:#493800;font:700 13px "Comic Sans MS","Comic Sans",cursive;cursor:pointer}.training-open:hover{background:#ffea74}.training-modal{width:min(480px,calc(100vw - 28px));max-height:88vh;overflow:auto;border:1px solid #d6b43b;border-radius:10px;padding:22px;background:#fffdf4;color:#29240f;box-shadow:0 20px 70px #17130755}.training-modal::backdrop{background:#16130bcc}.training-modal-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.training-modal h2{margin:0;font-size:20px}.training-modal>p{font-size:12px;line-height:1.5}.training-close{width:32px;height:32px;border:0;border-radius:50%;background:#fff3a6;color:#493800;font-size:22px;cursor:pointer}.training-modal textarea{min-height:105px;border-color:#d6c782;font:13px/1.5 "Comic Sans MS","Comic Sans",cursive}.training-modal .field{margin:14px 0}.training-warning{padding:10px;border-left:3px solid #d79b00;background:#fff4d0;color:#563f00}.training-consent{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.4}.training-consent input{margin-top:2px}.training-submit{width:100%;margin-top:12px;background:#fff3a6!important;color:#493800!important}.training-submit:disabled{opacity:.65!important;cursor:not-allowed!important}.training-status{margin-top:9px;font-size:11px;line-height:1.45;color:#53420d}.upload-control{position:relative}.upload-control input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.media-drop{display:flex;flex-direction:column;align-items:center;gap:7px;padding:17px 12px;border:1px dashed #876d12;border-radius:8px;background:#fff9df;color:#453700;text-align:center;cursor:pointer}.media-drop:hover,.media-drop.dragover{background:#ffefad;border-color:#554000}.media-drop b{font-size:13px}.media-drop small,#mediaFileList{font-size:11px;color:#625522}.media-drop .upload-icon{font-size:22px}.upload-control small{display:block;margin-top:6px;line-height:1.4}
 .tab.active{color:#312500}
 .vote:hover,.vote[aria-pressed=true]{border-color:var(--red-dark);color:var(--red-dark);background:#fff9e6}
 .download:hover{border-color:var(--red-dark);color:var(--red-dark)}
@@ -75,11 +75,12 @@ textarea:focus{outline-color:#9a7700}
     <img class="brand-logo" data-madra-logo alt="MądraTools">
   </header>
   <nav class="tabs" role="tablist" aria-label="Tools"><button class="tab active" role="tab" aria-selected="true" aria-controls="homePanel" id="homeTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Home Page</button><button class="tab" role="tab" aria-selected="false" aria-controls="imagePanel" id="imageTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Image Generator</button><button class="tab" role="tab" aria-selected="false" aria-controls="audioPanel" id="audioTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Mądra Jedynus Synth</button><button class="tab" role="tab" aria-selected="false" aria-controls="musicPanel" id="musicTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Music Generator</button><button class="tab" role="tab" aria-selected="false" aria-controls="codePanel" id="codeTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></svg>HTML Code</button></nav>
-  <main class="home-main" id="homePanel" role="tabpanel" aria-labelledby="homeTab"><img class="home-logo" data-madra-logo alt="MądraTools logo"><h1>Welcome to MądraTools!</h1><p>Current MądraTools version: 1.0.0</p></main>
+  <main class="home-main" id="homePanel" role="tabpanel" aria-labelledby="homeTab"><img class="home-logo" data-madra-logo alt="MądraTools logo"><h1>Welcome to MądraTools!</h1><p>Current MądraTools version: 1.1.0</p></main>
   <main class="main" id="imagePanel" role="tabpanel" aria-labelledby="imageTab" hidden>
     <section class="sidebar">
       <h1 class="heading">Create an image</h1>
       <p class="subheading">Describe what you want to see.</p>
+      <button class="training-open" id="openTrainingModal" type="button">Teach with example</button>
       <form id="promptForm">
         <div class="field">
           <label for="prompt">Prompt</label>
@@ -88,7 +89,7 @@ textarea:focus{outline-color:#9a7700}
         <div style="height:14px"></div>
         <button class="generate" id="generate" type="submit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span></button>
       </form>
-      <div class="status" id="status" role="status" aria-live="polite">Ready.</div>
+            <div class="status" id="status" role="status" aria-live="polite">Ready.</div>
       <div class="progress-info" id="progressInfo" hidden><span id="progressPercent">0%</span></div><div class="progress-wrap" id="progressWrap" hidden><div class="progress" id="progress"></div></div>
     </section>
     <section class="output" aria-label="Result">
@@ -107,8 +108,7 @@ textarea:focus{outline-color:#9a7700}
       </div>
     </section>
     <p class="footer">Source photos: Wikimedia Commons. Check image attribution in the downloaded result.</p>
-  </main>
-  <main class="main audio-main" id="audioPanel" role="tabpanel" aria-labelledby="audioTab" hidden><section class="sidebar audio-sidebar"><h1 class="heading">Mądra Jedynus</h1><div class="field upload-control"><span>Audio file</span><input id="audioFile" type="file" accept="audio/*"><label class="media-drop" id="audioDrop" for="audioFile"><span class="upload-icon">＋</span><b>Drop audio here or browse</b><small>Choose one audio file</small></label><small id="audioFileList">No file selected</small></div><button class="generate" id="synthesize" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Create square video</span></button><div class="status" id="audioStatus" role="status" aria-live="polite">Ready</div><div class="progress-info" id="audioProgressInfo" hidden><span id="audioProgressPercent">0%</span></div><div class="progress-wrap" id="audioProgressWrap" hidden><div class="progress" id="audioProgress"></div></div></section><section class="output audio-output"><div class="audio-card"><video id="resultVideo" controls playsinline hidden></video><div class="download-row"><a class="download" id="videoDownload" hidden download="madra-jedynus-cover.webm">Download video</a></div></div></section></main>
+  </main><dialog class="training-modal" id="trainingModal"><div class="training-modal-head"><h2>Teach with an example</h2><button class="training-close" id="closeTrainingModal" type="button" aria-label="Close">×</button></div><p>Upload a reference image and write an exact description with at least 30 characters. Matching prompts can use its description and colors.</p><div class="field upload-control"><input id="trainingImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label class="media-drop" id="trainingDrop" for="trainingImage"><span class="upload-icon">＋</span><b id="trainingFileName">Choose a reference image</b><small>Maximum 8 MB</small></label></div><div class="field"><label for="trainingDescription">Exact image description</label><textarea id="trainingDescription" minlength="30" maxlength="600" placeholder="Describe the subject, colors, setting, lighting and composition in detail…"></textarea><small id="trainingDescriptionCount">0 / 30 characters minimum</small></div><p class="training-warning">Public storage: the image and description are saved in this Supabase project and can be accessed by anyone. Examples remain until manually deleted. Do not upload private images.</p><label class="training-consent"><input id="trainingConsent" type="checkbox"> I understand this example will be publicly accessible.</label><button class="generate training-submit" id="trainExample" type="button" disabled>Save Example</button><div class="training-status" id="trainingStatus" role="status" aria-live="polite">Loading saved examples…</div></dialog><main class="main audio-main" id="audioPanel" role="tabpanel" aria-labelledby="audioTab" hidden><section class="sidebar audio-sidebar"><h1 class="heading">Mądra Jedynus</h1><div class="field upload-control"><span>Audio file</span><input id="audioFile" type="file" accept="audio/*"><label class="media-drop" id="audioDrop" for="audioFile"><span class="upload-icon">＋</span><b>Drop audio here or browse</b><small>Choose one audio file</small></label><small id="audioFileList">No file selected</small></div><button class="generate" id="synthesize" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Create square video</span></button><div class="status" id="audioStatus" role="status" aria-live="polite">Ready</div><div class="progress-info" id="audioProgressInfo" hidden><span id="audioProgressPercent">0%</span></div><div class="progress-wrap" id="audioProgressWrap" hidden><div class="progress" id="audioProgress"></div></div></section><section class="output audio-output"><div class="audio-card"><video id="resultVideo" controls playsinline hidden></video><div class="download-row"><a class="download" id="videoDownload" hidden download="madra-jedynus-cover.webm">Download video</a></div></div></section></main>
 <main class="main music-main" id="musicPanel" role="tabpanel" aria-labelledby="musicTab" hidden><section class="sidebar music-sidebar"><h1 class="heading">Music Generator</h1><p class="subheading">Generate a song with a new sound and arrangement each time.</p><div class="field"><label for="musicLength">Length</label><select id="musicLength" class="music-select"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="90">1 minute 30 seconds</option><option value="120">2 minutes</option></select></div><button class="generate music-generate" id="generateMusic" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span></button><div class="music-progress-wrap" id="musicProgressWrap" hidden><div class="music-progress-track"><div id="musicProgressBar"></div></div><span id="musicProgressText">0%</span></div><div class="status" id="musicStatus" role="status" aria-live="polite">Ready.</div></section><section class="output music-output" aria-label="Generated music"><div class="output-head"><span id="musicSongInfo">Your song will appear here</span></div><div class="music-player"><audio id="musicResult" controls hidden></audio><a class="download" id="musicDownload" hidden download="madra-tools-song.wav">Download WAV</a></div></section></main><main class="main code-main" id="codePanel" role="tabpanel" aria-labelledby="codeTab" hidden><section class="sidebar code-sidebar"><h1 class="heading">HTML Code</h1><p class="subheading">Describe the page, its sections and where photos should go.</p><div class="field"><label for="htmlPrompt">Page description</label><textarea id="htmlPrompt" maxlength="4000" placeholder="“Moss Studio” craft shop in blue. Place photos in the background. Add Shop, Materials and Makers tabs."></textarea></div><div class="field upload-control"><span>Photos and videos</span><input id="htmlImages" type="file" accept="image/*,video/*" multiple><label class="media-drop" id="mediaDrop" for="htmlImages"><span class="upload-icon">＋</span><b>Drop files here or browse</b><small>Choose any number of photos or videos</small></label><small id="mediaFileList">No files selected</small></div><button class="generate" id="generateHtml" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Build HTML</span></button><div class="status" id="htmlStatus" role="status" aria-live="polite">Local smart scan · 30 page types · no model download.</div></section><section class="output code-output" aria-label="Generated HTML"><div class="output-head"><span>Generated code</span><div class="code-actions"><button class="download" id="openHtml" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Open</button></div></div><textarea id="htmlCode" spellcheck="false" readonly aria-label="HTML output"></textarea></section></main>
 </div>
 <script type="module">
@@ -292,6 +292,7 @@ function preferenceBonus(features){
   for(const feature of features){const value=Number(feedbackMemory.weights[feature]||0);total+=Math.max(-3,Math.min(3,value));count++;}
   return count?total/Math.sqrt(count):0;
 }
+function sourcePreference(id){const key=String(id||'');if(feedbackMemory.likedIds.includes(key))return 1.8;if(feedbackMemory.dislikedIds.includes(key))return -2.6;return 0;}
 function chooseWeighted(items,scoreFn){
   if(!items.length)return null;
   const scores=items.map((item,index)=>({item,index,score:Number(scoreFn(item))||0}));
@@ -307,17 +308,37 @@ function pickComposition(){return chooseWeighted(COMPOSITIONS,c=>preferenceBonus
 function rateCurrent(value){
   if(!currentGeneration||currentGeneration.voted)return;
   currentGeneration.voted=value;
-  const amount=value>0?.85:-1.05;
+  const amount=value>0?1.2:-1.5;
   for(const feature of currentGeneration.features){feedbackMemory.weights[feature]=Math.max(-6,Math.min(6,(Number(feedbackMemory.weights[feature])||0)+amount));}
-  const list=value>0?feedbackMemory.likedIds:feedbackMemory.dislikedIds;
-  for(const id of currentGeneration.ids||[]){if(id&&!list.includes(id))list.push(id);}
+  const list=value>0?feedbackMemory.likedIds:feedbackMemory.dislikedIds,opposite=value>0?feedbackMemory.dislikedIds:feedbackMemory.likedIds;
+  for(const id of currentGeneration.ids||[]){if(!id)continue;const key=String(id);const oldIndex=opposite.indexOf(key);if(oldIndex>=0)opposite.splice(oldIndex,1);if(!list.includes(key))list.push(key);}
   const vote={value,at:Date.now(),features:currentGeneration.features.slice(0,25),ids:currentGeneration.ids||[]};
   feedbackMemory.votes.push(vote);feedbackMemory.votes=feedbackMemory.votes.slice(-300);
   saveFeedbackMemory();
   $('like').setAttribute('aria-pressed',String(value>0));$('dislike').setAttribute('aria-pressed',String(value<0));
-  $('feedbackNote').textContent=value>0?'Saved':'Saved';$('like').disabled=true;$('dislike').disabled=true;
+  $('feedbackNote').textContent=value>0?'Saved for future generations.':'Will avoid similar images.';$('like').disabled=true;$('dislike').disabled=true;
 }
 
+
+const SUPABASE_URL='https://fybsfdewehralzachikg.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_TqFJ-UTjQLvP0RzFtYa7hg_QD4ie7HP';
+const SUPABASE_BUCKET='training-examples';
+const SUPABASE_TABLE='training_examples';
+let trainingExamples=[],selectedTrainingImage=null,trainingBusy=false;
+const trainingImageInput=$('trainingImage'),trainingDescriptionInput=$('trainingDescription'),trainingConsent=$('trainingConsent'),trainingButton=$('trainExample'),trainingModal=$('trainingModal');
+function supabaseHeaders(extra={}){return{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${SUPABASE_PUBLISHABLE_KEY}`,...extra};}
+function supabaseErrorMessage(body,fallback){try{const data=JSON.parse(body);return data.message||data.error_description||data.error||fallback;}catch{return body||fallback;}}
+async function loadTrainingExamples(){try{const response=await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id,description,palette,image_path,created_at&order=created_at.desc&limit=250`,{headers:supabaseHeaders({Accept:'application/json'})});if(!response.ok)throw new Error(supabaseErrorMessage(await response.text(),'Could not load saved examples.'));const rows=await response.json();trainingExamples=rows.map(row=>({id:row.id,description:row.description,tokens:featureTokens(row.description),palette:row.palette,storagePath:row.image_path,createdAt:Date.parse(row.created_at)||0}));$('trainingStatus').textContent=`${trainingExamples.length} saved example${trainingExamples.length===1?'':'s'} ready.`;}catch(error){console.warn('Supabase examples could not be loaded:',error);$('trainingStatus').textContent='Examples unavailable. Run the Supabase setup SQL, then reload.';}}
+const trainingExamplesReady=loadTrainingExamples();
+function updateTrainingForm(){const description=trainingDescriptionInput.value.trim();$('trainingDescriptionCount').textContent=`${description.length} / 30 characters minimum`;trainingButton.disabled=trainingBusy||!selectedTrainingImage||description.length<30||!trainingConsent.checked;}
+function trainingPalette(file){return new Promise((resolve,reject)=>{const bitmapPromise=createImageBitmap(file);bitmapPromise.then(bitmap=>{const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,32,32);bitmap.close?.();const data=ctx.getImageData(0,0,32,32).data;let r=0,g=0,b=0,n=0;for(let i=0;i<data.length;i+=4){if(data[i+3]<80)continue;r+=data[i];g+=data[i+1];b+=data[i+2];n++;}resolve(n?{r:Math.round(r/n),g:Math.round(g/n),b:Math.round(b/n)}:{r:128,g:128,b:128});}).catch(reject);});}
+function safeImageExtension(file){const known={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};return known[file.type]||'png';}
+trainingImageInput.addEventListener('change',()=>{selectedTrainingImage=trainingImageInput.files?.[0]||null;$('trainingFileName').textContent=selectedTrainingImage?selectedTrainingImage.name:'Choose a reference image';if(selectedTrainingImage&&!selectedTrainingImage.type.startsWith('image/')){selectedTrainingImage=null;$('trainingStatus').textContent='Choose an image file.';}else if(selectedTrainingImage&&selectedTrainingImage.size>8*1024*1024){selectedTrainingImage=null;$('trainingStatus').textContent='Image must be 8 MB or smaller.';}updateTrainingForm();});
+trainingDescriptionInput.addEventListener('input',updateTrainingForm);trainingConsent.addEventListener('change',updateTrainingForm);
+$('openTrainingModal').addEventListener('click',()=>trainingModal.showModal());$('closeTrainingModal').addEventListener('click',()=>trainingModal.close());trainingModal.addEventListener('click',event=>{if(event.target===trainingModal)trainingModal.close();});
+trainingButton.addEventListener('click',async()=>{const description=trainingDescriptionInput.value.trim();if(!selectedTrainingImage){$('trainingStatus').textContent='Choose a reference image first.';return;}if(description.length<30){$('trainingStatus').textContent='Write an exact description with at least 30 characters.';return;}if(!trainingConsent.checked){$('trainingStatus').textContent='Confirm the public upload first.';return;}trainingBusy=true;updateTrainingForm();$('trainingStatus').textContent='Uploading example…';let imagePath='';try{await trainingExamplesReady;const palette=await trainingPalette(selectedTrainingImage);imagePath=`${crypto.randomUUID()}.${safeImageExtension(selectedTrainingImage)}`;const upload=await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${imagePath}`,{method:'POST',headers:supabaseHeaders({'Content-Type':selectedTrainingImage.type,'x-upsert':'false'}),body:selectedTrainingImage});if(!upload.ok)throw new Error(supabaseErrorMessage(await upload.text(),'Image upload failed. Check the Supabase setup SQL.'));const insert=await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`,{method:'POST',headers:supabaseHeaders({'Content-Type':'application/json',Prefer:'return=representation',Accept:'application/json'}),body:JSON.stringify([{description,palette,image_path:imagePath}])});if(!insert.ok)throw new Error(supabaseErrorMessage(await insert.text(),'Example metadata could not be saved. Check the table policies.'));const [saved]=await insert.json();trainingExamples.unshift({id:saved.id,description,tokens:featureTokens(description),palette:saved.palette||palette,storagePath:imagePath,createdAt:Date.parse(saved.created_at)||Date.now()});$('trainingStatus').textContent=`Saved to Supabase. It can guide matching prompts for everyone using this page. ${trainingExamples.length} examples loaded.`;trainingImageInput.value='';selectedTrainingImage=null;trainingDescriptionInput.value='';trainingConsent.checked=false;$('trainingFileName').textContent='Choose a reference image';updateTrainingForm();}catch(error){$('trainingStatus').textContent=error instanceof Error?error.message:'Could not save this example.';}finally{trainingBusy=false;updateTrainingForm();}});function relevantTrainingExamples(description){const promptTokens=new Set(featureTokens(description));if(!promptTokens.size)return[];return trainingExamples.map(example=>{const overlap=(example.tokens||[]).filter(token=>promptTokens.has(token));return{example,score:overlap.length/Math.sqrt(Math.max(1,promptTokens.size*(example.tokens?.length||1)))}}).filter(item=>item.score>=.12).sort((a,b)=>b.score-a.score).slice(0,3).map(item=>item.example);}
+function trainingMatchBonus(text,examples){if(!examples?.length)return 0;const words=new Set(featureTokens(text));let best=0;for(const example of examples){const overlap=(example.tokens||[]).filter(token=>words.has(token)).length;best=Math.max(best,overlap/Math.sqrt(Math.max(1,(example.tokens||[]).length))*2.2);}return best;}
+function applyTrainingPalette(canvas,examples){const palettes=(examples||[]).map(example=>example.palette).filter(Boolean);if(!palettes.length)return;const color=palettes[0],ctx=canvas.getContext('2d');ctx.save();ctx.globalAlpha=.07;ctx.fillStyle=`rgb(${color.r},${color.g},${color.b})`;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
 
 function rawMaskCanvas(mask){
   if(!mask)throw new Error('Model segmentacji nie zwrócił maski.');
@@ -696,8 +717,8 @@ function applySharedSceneTexture(ctx,seed=1){
   for(let i=0;i<d.length;i+=4){state=(state*1664525+1013904223)>>>0;const n=((state>>>24)/255-.5)*11;d[i]=128+n;d[i+1]=128+n;d[i+2]=128+n;d[i+3]=Math.min(22,Math.abs(n)*1.8);}
   octx.putImageData(im,0,0);ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.34;ctx.drawImage(overlay,0,0);ctx.restore();
 }
-function addImageWatermark(canvas){const ctx=canvas.getContext('2d');ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(-.48);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 38px Arial,sans-serif';ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.52)';ctx.fillStyle='rgba(20,18,8,.50)';ctx.strokeText('MĄDRATOOLS',0,0);ctx.fillText('MĄDRATOOLS',0,0);ctx.restore();}
-async function composeImage(size,background,subject,epoch=progressEpoch,stylePreset=pickVisualStyle(),composition=pickComposition()){
+function addImageWatermark(canvas){const ctx=canvas.getContext('2d');ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(-.48);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 38px Arial,sans-serif';ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.22)';ctx.fillStyle='rgba(20,18,8,.14)';ctx.strokeText('MĄDRATOOLS',0,0);ctx.fillText('MĄDRATOOLS',0,0);ctx.restore();}
+async function composeImage(size,background,subject,epoch=progressEpoch,stylePreset=pickVisualStyle(),composition=pickComposition(),learnedExamples=[]){
   const canvas=document.createElement('canvas');canvas.width=300;canvas.height=300;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
   const bg=await makeImageFromBlob(background.blob);
@@ -737,7 +758,7 @@ async function composeImage(size,background,subject,epoch=progressEpoch,stylePre
   applySharedSceneTexture(ctx,Math.floor(Math.random()*0x7fffffff));
   updateStage('Finishing…',98,epoch);
   // Wspólna analiza Oklab, posterizacja i wygładzanie wiążą tło i obiekt w jedną estetykę.
-  stylizeWithColorAnalysis(canvas,stylePreset);addImageWatermark(canvas);
+  stylizeWithColorAnalysis(canvas,stylePreset);applyTrainingPalette(canvas,learnedExamples);addImageWatermark(canvas);
   return canvas;
 }
 
@@ -746,21 +767,21 @@ async function generate(){
   busy=true;$('generate').disabled=true;$('generate').innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>Generating…</span>';$('download').hidden=true;$('copyImage').hidden=true;$('feedback').hidden=true;$('feedbackNote').textContent='';$('like').disabled=false;$('dislike').disabled=false;imageBlobCache.clear();$('like').setAttribute('aria-pressed','false');$('dislike').setAttribute('aria-pressed','false');$('finalCanvas').hidden=true;$('empty').hidden=false;$('empty').textContent='Preparing…';
   const epoch=resetProgress();setStatus('Preparing…');
   try{
-    const brief=parseBrief(description);if(!brief.subjects.length)throw new Error('Describe a clear subject.');
+    await trainingExamplesReady;const learnedExamples=relevantTrainingExamples(description);const brief=parseBrief(description);if(!brief.subjects.length)throw new Error('Describe a clear subject.');
     await loadModels(epoch);setProgress(45,epoch);
     const target=brief.subjects[0];
-    const query=[...brief.colors,...brief.details,target.en].join(' ');
+    const query=[...brief.colors,...brief.details,target.en,...learnedExamples.slice(0,2).map(example=>example.description)].join(' ');
     const assets=await getBestAssets(query,target,brief,{limit:8,requireMask:true,progressStart:46,progressSpan:24,epoch});
     if(!assets.length)throw new Error('No matching image found. Try a simpler prompt.');
-    const subject=chooseWeighted(assets,a=>a.score+preferenceBonus(featureTokens(a.caption,a.o.title,target.en,'subject')));
+    const subject=chooseWeighted(assets,a=>a.score+preferenceBonus(featureTokens(a.caption,a.o.title,target.en,'subject'))+sourcePreference(a.o.id)+trainingMatchBonus(a.caption+' '+a.o.title,learnedExamples));
     rememberSubject(subject.o.id);setProgress(71,epoch);
     const backgrounds=await getBackgrounds(brief.scene,brief,target,73,18,epoch);
     if(!backgrounds.length)throw new Error('Could not find a background. Try again.');
-    const background=chooseWeighted(backgrounds.slice(0,Math.min(4,backgrounds.length)),b=>b.score+preferenceBonus(featureTokens(b.caption,b.o.title,'background')));
+    const background=chooseWeighted(backgrounds.slice(0,Math.min(4,backgrounds.length)),b=>b.score+preferenceBonus(featureTokens(b.caption,b.o.title,'background'))+sourcePreference(b.o.id)+trainingMatchBonus(b.caption+' '+b.o.title,learnedExamples));
     rememberBackground(background.o.id);
     const visualStyle=pickVisualStyle(),composition=pickComposition();
     updateStage('Creating…',93,epoch);
-    const canvas=await composeImage(300,background,subject,epoch,visualStyle,composition);
+    const canvas=await composeImage(300,background,subject,epoch,visualStyle,composition,learnedExamples);
     const visible=$('finalCanvas');visible.width=300;visible.height=300;visible.getContext('2d').clearRect(0,0,300,300);visible.getContext('2d').drawImage(canvas,0,0);visible.hidden=false;$('empty').hidden=true;
     setProgress(99,epoch);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
@@ -772,7 +793,7 @@ async function generate(){
       ...featureTokens(description,target.en,brief.scene,brief.colors.join(' '),brief.details.join(' ')),
       ...featureTokens(subject.caption,subject.o.title),
       ...featureTokens(background.caption,background.o.title),
-      `style:${visualStyle.id}`,`layout:${composition.id}`
+      `style:${visualStyle.id}`,`layout:${composition.id}`,...learnedExamples.flatMap(example=>example.tokens.map(token=>`learned:${token}`))
     ];
     currentGeneration={features:[...new Set(features)].slice(0,60),ids:[subject.o.id,background.o.id],voted:0};
     $('feedback').hidden=false;
@@ -1076,6 +1097,16 @@ window.addEventListener('beforeunload',()=>{activeUrls.forEach(u=>URL.revokeObje
 </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
 
 
 
