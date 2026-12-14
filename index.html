@@ -95,7 +95,7 @@ const $ = id => document.getElementById(id);
 const OPENVERSE = 'https://api.openverse.org/v1/images/';
 const MODEL_SEG = 'Xenova/segformer-b0-finetuned-ade-512-512';
 const MODEL_CAP = 'Xenova/vit-gpt2-image-captioning';
-let segmenter = null, captioner = null, hf = null, busy = false;
+let segmenter = null, captioner = null, hf = null, busy = false, segmenterUnavailable = false, captionerUnavailable = false;
 let activeUrls = [];
 let currentGeneration = null;
 const FEEDBACK_KEY = 'generatorPreferenceMemoryV2';
@@ -237,7 +237,7 @@ function createProgressCallback(start,span,epoch=progressEpoch){
   };
 }
 async function loadModels(epoch=progressEpoch){
-  if(segmenter&&captioner)return;
+  if((segmenter&&captioner)||(segmenterUnavailable&&captionerUnavailable))return;
   if(!hf){
     updateStage('Preparing…',2,epoch);
     hf=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');
@@ -245,22 +245,20 @@ async function loadModels(epoch=progressEpoch){
     hf.env.useWasmCache=true;
     try{hf.env.backends.onnx.wasm.numThreads=1;}catch(e){console.warn('WASM thread setting unavailable:',e);}
   }
-  if(!segmenter){
-    updateStage('Preparing…',5,epoch);
-    segmenter=await hf.pipeline('image-segmentation',MODEL_SEG,{
-      dtype:'q8',device:'wasm',progress_callback:createProgressCallback(5,19,epoch)
-    });
+  if(!segmenter&&!segmenterUnavailable){
+    updateStage('Preparing image separation…',5,epoch);
+    try{segmenter=await hf.pipeline('image-segmentation',MODEL_SEG,{dtype:'q8',device:'wasm',progress_callback:createProgressCallback(5,19,epoch)});}
+    catch(e){segmenterUnavailable=true;console.warn('Image segmentation model unavailable; keeping the source subject image intact.',e);}
     setProgress(24,epoch);
   }
-  if(!captioner){
-    updateStage('Preparing…',25,epoch);
-    captioner=await hf.pipeline('image-to-text',MODEL_CAP,{
-      dtype:'q8',device:'wasm',progress_callback:createProgressCallback(25,17,epoch)
-    });
+  if(!captioner&&!captionerUnavailable){
+    updateStage('Preparing image matching…',25,epoch);
+    try{captioner=await hf.pipeline('image-to-text',MODEL_CAP,{dtype:'q8',device:'wasm',progress_callback:createProgressCallback(25,17,epoch)});}
+    catch(e){captionerUnavailable=true;console.warn('Image caption model unavailable; continuing with prompt and image labels.',e);}
     setProgress(43,epoch);
   }
-}
-function outputCaption(out){if(Array.isArray(out)){const x=out[0];return typeof x==='string'?x:(x?.generated_text||x?.text||'');}return out?.generated_text||out?.text||String(out||'');}
+  setProgress(45,epoch);
+}function outputCaption(out){if(Array.isArray(out)){const x=out[0];return typeof x==='string'?x:(x?.generated_text||x?.text||'');}return out?.generated_text||out?.text||String(out||'');}
 async function captionImage(image){try{return outputCaption(await captioner(image,{max_new_tokens:40})).trim();}catch(e){console.warn('Caption error',e);return '';}}
 function targetMatch(label,target){const l=norm(label);if(!target||!target.labels?.length)return true;return target.labels.some(x=>l===norm(x)||l.includes(norm(x))||norm(x).includes(l));}
 function captionScore(caption,meta,target,brief){const hay=norm(caption+' '+meta.title+' '+(meta.creator||''));let s=0;if(target?.en&&hay.includes(norm(target.en)))s+=4;for(const color of brief.colors){if(hay.includes(norm(color)))s+=1.2;}for(const detail of brief.details){if(hay.includes(norm(detail)))s+=1.0;}if(caption)s+=0.2;return s;}
@@ -387,25 +385,21 @@ async function opaqueImageCutout(blob){const bitmap=await createImageBitmap(blob
 async function inspectCandidate(o,target,brief,index,total){
   const blob=await cachedFetchImage(o);if(!blob)return null;
   try{
-    // Transformers.js v4 przyjmuje bezpośrednio HTMLCanvasElement. Nie używamy
-    // pośredniego blob: URL, który powodował problemy z dekodowaniem wejścia.
     const inferenceImage=await createInferenceImage(blob,448);
-    // SegFormer jest modelem semantic-segmentation; pozostawiamy dobór zadania
-    // bibliotece, zgodnie z przykładem użycia tego modelu na Hugging Face.
-    const [segments,caption]=await Promise.all([segmenter(inferenceImage),captionImage(inferenceImage)]);
-    let best=null;
-    for(const s of (segments||[])){
-      if(!targetMatch(s.label,target))continue;
-      const score=s.score==null?0.5:(Number(s.score)||0);
-      if(!best||score>best.score)best={label:s.label,score,mask:s.mask};
+    const caption=captioner?await captionImage(inferenceImage):'';
+    let best=null,segments=[];
+    if(segmenter){try{segments=await segmenter(inferenceImage)||[];}catch(e){console.warn('Image segmentation failed for candidate; keeping the full subject image.',e);}}
+    for(const segment of segments){
+      if(!targetMatch(segment.label,target))continue;
+      const score=segment.score==null?0.5:(Number(segment.score)||0);
+      if(!best||score>best.score)best={label:segment.label,score,mask:segment.mask};
     }
     if(!best){const fallback=await opaqueImageCutout(blob);return {o,blob,caption,score:captionScore(caption,o,target,brief)-1.5,segment:null,cutout:fallback};}
     let cutout;try{cutout=await makeCutout(blob,best.mask);}catch(maskError){console.warn('Subject mask failed; keeping the source image visible.',maskError);cutout=await opaqueImageCutout(blob);}
     const score=captionScore(caption,o,target,brief)+best.score;
     return {o,blob,caption,score,segment:{label:best.label,score:best.score},cutout};
   }catch(e){console.warn('Candidate analysis failed:',cleanTitle(o),e);return null;}
-}
-async function getBestAssets(query,target,brief,{limit=8,requireMask=true,progressStart=46,progressSpan=26,epoch=progressEpoch}={}){
+}async function getBestAssets(query,target,brief,{limit=8,requireMask=true,progressStart=46,progressSpan=26,epoch=progressEpoch}={}){
   const items=await searchOpenverse(query);if(!items.length)return [];
   const fresh=items.filter(o=>!recentSubjectIds.has(o.id));
   const sourcePool=shuffled(fresh.length>=3?fresh:items);
@@ -831,6 +825,4 @@ window.addEventListener('beforeunload',()=>{activeUrls.forEach(u=>URL.revokeObje
 </script>
 </body>
 </html>
-
-
 
