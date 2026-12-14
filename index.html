@@ -114,7 +114,7 @@ textarea:focus{outline-color:#9a7700}
 <script type="module">
 'use strict';
 const $ = id => document.getElementById(id);
-const MODEL_SEG = 'Ko033/isnet-general-use-onnx';
+const MODEL_SEG = 'Xenova/segformer-b0-finetuned-ade-512-512';
 const MODEL_CAP = 'Xenova/vit-gpt2-image-captioning';
 let segmenter = null, captioner = null, hf = null, busy = false, segmenterUnavailable = false, captionerUnavailable = false;
 let activeUrls = [];
@@ -265,8 +265,8 @@ async function loadModels(epoch=progressEpoch){
     try{hf.env.backends.onnx.wasm.numThreads=1;}catch(e){console.warn('WASM thread setting unavailable:',e);}
   }
   if(!segmenter&&!segmenterUnavailable){
-    updateStage('Preparing subject extraction…',5,epoch);
-    try{segmenter=await hf.pipeline('background-removal',MODEL_SEG,{dtype:'q8',device:'wasm',progress_callback:createProgressCallback(5,19,epoch)});}
+    updateStage('Preparing image separation…',5,epoch);
+    try{segmenter=await hf.pipeline('image-segmentation',MODEL_SEG,{dtype:'q8',device:'wasm',progress_callback:createProgressCallback(5,19,epoch)});}
     catch(e){segmenterUnavailable=true;console.warn('Image segmentation model unavailable; keeping the source subject image intact.',e);}
     setProgress(24,epoch);
   }
@@ -369,17 +369,7 @@ function rawMaskCanvas(mask){
   }
   ctx.putImageData(image,0,0);return raw;
 }
-function foregroundMaskFromRemoval(result){
-  const image=Array.isArray(result)?result[0]:result;
-  if(!image?.data||!image.width||!image.height)throw new Error('Background removal returned no image mask.');
-  const channels=image.channels||Math.max(1,Math.floor(image.data.length/(image.width*image.height)));
-  const alphaChannel=channels>=4?3:(channels===1?0:-1);
-  if(alphaChannel<0)throw new Error('Background removal returned an unsupported mask.');
-  const total=image.width*image.height,alpha=new Uint8ClampedArray(total);let max=0;
-  for(let i=0;i<total;i++){const value=Number(image.data[i*channels+alphaChannel])||0;alpha[i]=value;if(value>max)max=value;}
-  if(max<=1.01)for(let i=0;i<alpha.length;i++)alpha[i]=Math.round(alpha[i]*255);
-  return{data:alpha,width:image.width,height:image.height,channels:1};
-}async function makeCutout(blob,mask){
+async function makeCutout(blob,mask){
   const bitmap=await createImageBitmap(blob);
   // Ograniczamy roboczy rozmiar, ale zachowujemy proporcje oryginalnego zdjęcia.
   const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
@@ -392,10 +382,15 @@ function foregroundMaskFromRemoval(result){
   const scaledMask=document.createElement('canvas');scaledMask.width=w;scaledMask.height=h;
   const smctx=scaledMask.getContext('2d',{willReadFrequently:true});smctx.drawImage(mc,0,0,w,h);
   const mdata=smctx.getImageData(0,0,w,h).data;const pixels=sctx.getImageData(0,0,w,h);
+  let maskTotal=0,maskWhite=0,edgeTotal=0,edgeSum=0,centerTotal=0,centerSum=0;
+  const edgeX=Math.max(2,Math.round(w*.035)),edgeY=Math.max(2,Math.round(h*.035));
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const alpha=mdata[(y*w+x)*4+3];maskTotal++;if(alpha>127)maskWhite++;if(x<edgeX||x>=w-edgeX||y<edgeY||y>=h-edgeY){edgeSum+=alpha;edgeTotal++;}else if(x>w*.2&&x<w*.8&&y>h*.2&&y<h*.8){centerSum+=alpha;centerTotal++;}}
+  const maskCoverage=maskWhite/Math.max(1,maskTotal),edgeMean=edgeSum/Math.max(1,edgeTotal),centerMean=centerSum/Math.max(1,centerTotal);
+  const invertMask=(maskCoverage>.58&&edgeMean>centerMean+18)||(maskCoverage>.9&&edgeMean>180);
 
   let minX=w,minY=h,maxX=-1,maxY=-1,found=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const i=(y*w+x)*4;let a=mdata[i+3];
+    const i=(y*w+x)*4;let a=mdata[i+3];if(invertMask)a=255-a;
     // Delikatny próg usuwa pojedyncze piksele maski i zachowuje miękką krawędź obiektu.
     if(a<28)a=0;pixels.data[i+3]=a;
     if(a>35){found++;if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;}
@@ -437,15 +432,17 @@ async function inspectCandidate(o,target,brief,index,total){
   const blob=await cachedFetchImage(o);if(!blob)return null;
   try{
     const inferenceImage=await createInferenceImage(blob,448);
-    const caption=captioner?await captionImage(inferenceImage):'';
-    let cutout;
-    if(segmenter){
-      try{const matte=foregroundMaskFromRemoval(await segmenter(inferenceImage));cutout=await makeCutout(blob,matte);}
-      catch(maskError){console.warn('Dedicated background removal failed; preserving the full source image.',maskError);cutout=await opaqueImageCutout(blob);}
-    }else cutout=await opaqueImageCutout(blob);
-    const score=captionScore(caption,o,target,brief);
-    return {o,blob,caption,score,segment:null,cutout};
-  }catch(e){console.warn('Candidate analysis failed:',cleanTitle(o),e);return null;}
+    const caption=captioner?await captionImage(inferenceImage):'';    let best=null,segments=[];
+    if(segmenter){try{segments=await segmenter(inferenceImage)||[];}catch(e){console.warn('Image segmentation failed for candidate; keeping the full subject image.',e);}}
+    for(const segment of segments){
+      if(!targetMatch(segment.label,target))continue;
+      const score=segment.score==null?0.5:(Number(segment.score)||0);
+      if(!best||score>best.score)best={label:segment.label,score,mask:segment.mask};
+    }
+    if(!best){const fallback=await opaqueImageCutout(blob);return {o,blob,caption,score:captionScore(caption,o,target,brief)-1.5,segment:null,cutout:fallback};}
+    let cutout;try{cutout=await makeCutout(blob,best.mask);}catch(maskError){console.warn('Subject mask failed; keeping the source image visible.',maskError);cutout=await opaqueImageCutout(blob);}
+    const score=captionScore(caption,o,target,brief)+best.score;
+    return {o,blob,caption,score,segment:{label:best.label,score:best.score},cutout};  }catch(e){console.warn('Candidate analysis failed:',cleanTitle(o),e);return null;}
 }async function getBestAssets(query,target,brief,{limit=8,requireMask=true,progressStart=46,progressSpan=26,epoch=progressEpoch}={}){
   const items=await searchOpenverse(query);if(!items.length)return [];
   const fresh=items.filter(o=>!recentSubjectIds.has(o.id));
