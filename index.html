@@ -196,6 +196,25 @@ body[data-theme="dark"] .audio-main #audioDrop{width:100%;height:auto;min-height
 body[data-theme="dark"] .audio-main #audioDrop small{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 body[data-theme="dark"] .audio-main #audioFileList{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body[data-theme="dark"] .audio-main #synthesize{width:100%;min-width:0;align-self:stretch;margin-top:4px}
+/* Dark desktop: fixed left navigation rail; non-image tools keep controls on the right. */
+@media (min-width:721px){
+ body[data-theme="dark"] .app{height:100dvh;min-height:100dvh;grid-template-columns:208px minmax(0,1fr);grid-template-rows:58px minmax(0,1fr);overflow:hidden}
+ body[data-theme="dark"] .top{grid-column:1/-1;grid-row:1}
+ body[data-theme="dark"] .tabs{grid-column:1;grid-row:2;width:100%;height:auto;min-height:0;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:18px 12px;gap:8px;border-right:1px solid #262b35;border-bottom:0}
+ body[data-theme="dark"] .tab{width:100%;justify-content:flex-start;text-align:left;white-space:nowrap}
+ body[data-theme="dark"] .home-main{grid-column:2;grid-row:2;width:100%;height:100%;min-height:0;margin:0;overflow:auto}
+ body[data-theme="dark"] .main{grid-column:2;grid-row:2;width:100%;height:100%;min-height:0;margin:0;padding:18px;overflow:auto;grid-template-columns:minmax(0,1fr) minmax(270px,340px);grid-template-rows:minmax(0,1fr)}
+ body[data-theme="dark"] .main:not(.image-main) .output{grid-column:1;grid-row:1;min-width:0;min-height:0}
+ body[data-theme="dark"] .main:not(.image-main) .sidebar{grid-column:2;grid-row:1;min-width:0;min-height:0;overflow:auto}
+ /* Preserve Image Generator's existing inner layout; only place the tool beside the navigation. */
+ body[data-theme="dark"] .image-main{grid-column:2;grid-row:2;height:100%;min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:0 0 14px;gap:0}
+}
+@media(max-width:720px){
+ body[data-theme="dark"] .app{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:54px auto 1fr;overflow:visible}
+ body[data-theme="dark"] .top{grid-column:1;grid-row:1}
+ body[data-theme="dark"] .tabs{grid-column:1;grid-row:2;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid #262b35}
+ body[data-theme="dark"] .main,body[data-theme="dark"] .home-main{grid-column:1;grid-row:3}
+}
 </style>
 </head>
 <body>
@@ -933,8 +952,8 @@ function applySharedSceneTexture(ctx,seed=1){
 }
 let madraLogoPromise=null;
 function loadMadraLogo(){if(!madraLogoPromise)madraLogoPromise=new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=MADRATOOLS_LOGO;});return madraLogoPromise;}
-function drawMadraWatermark(ctx,width,height,logo,opacity=.55){const margin=Math.max(9,Math.min(width,height)*.035),logoWidth=Math.min(width*.42,height*.58*(logo?.naturalWidth/Math.max(1,logo?.naturalHeight)||4.4)),logoHeight=logoWidth/(logo?.naturalWidth/Math.max(1,logo?.naturalHeight)||4.4),fontSize=Math.max(11,Math.min(34,Math.min(width,height)*.06)),gap=Math.max(3,fontSize*.18),blockHeight=fontSize+gap+logoHeight,x=margin,y=height-margin-blockHeight;let luminance=255;try{const sample=ctx.getImageData(Math.round(x),Math.round(Math.max(0,y)),1,1).data;luminance=(sample[0]*.299+sample[1]*.587+sample[2]*.114);}catch{}ctx.save();ctx.globalAlpha=opacity;ctx.textAlign='left';ctx.textBaseline='top';ctx.font='600 '+fontSize+'px Arial,sans-serif';ctx.fillStyle=luminance<145?'#fff':'#171717';ctx.shadowColor=luminance<145?'rgba(0,0,0,.72)':'rgba(255,255,255,.8)';ctx.shadowBlur=Math.max(2,fontSize*.16);ctx.fillText('Made with',x,y);if(logo){ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=Math.max(2,fontSize*.2);ctx.drawImage(logo,x,y+fontSize+gap,logoWidth,logoHeight);}ctx.restore();}
-async function addImageWatermark(canvas){let logo=null;try{logo=await loadMadraLogo();}catch(error){console.warn('MądraTools watermark logo could not be loaded.',error);}drawMadraWatermark(canvas.getContext('2d'),canvas.width,canvas.height,logo,.55);}
+function drawMadraWatermark(ctx,width,height,logo,opacity=.68){const margin=Math.max(9,Math.min(width,height)*.035),ratio=logo?.naturalWidth/Math.max(1,logo?.naturalHeight)||4.4,logoWidth=Math.min(width*.76,height*.58*ratio),logoHeight=logoWidth/ratio,fontSize=Math.max(11,Math.min(34,Math.min(width,height)*.06)),gap=Math.max(3,fontSize*.18),blockHeight=fontSize+gap+logoHeight,x=margin,y=height-margin-blockHeight;let luminance=255;try{const sample=ctx.getImageData(Math.round(x),Math.round(Math.max(0,y)),1,1).data;luminance=(sample[0]*.299+sample[1]*.587+sample[2]*.114);}catch{}ctx.save();ctx.globalAlpha=opacity;ctx.textAlign='left';ctx.textBaseline='top';ctx.font='600 '+fontSize+'px Arial,sans-serif';ctx.fillStyle=luminance<145?'#fff':'#171717';ctx.shadowColor=luminance<145?'rgba(0,0,0,.72)':'rgba(255,255,255,.8)';ctx.shadowBlur=Math.max(2,fontSize*.16);ctx.fillText('Made with',x,y);if(logo){ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=Math.max(2,fontSize*.2);ctx.drawImage(logo,x,y+fontSize+gap,logoWidth,logoHeight);}ctx.restore();}
+async function addImageWatermark(canvas){let logo=null;try{logo=await loadMadraLogo();}catch(error){console.warn('MądraTools watermark logo could not be loaded.',error);}drawMadraWatermark(canvas.getContext('2d'),canvas.width,canvas.height,logo,.68);}
 function applyPromptEffects(canvas,brief,promptText){
   const ctx=canvas.getContext('2d'),n=norm(promptText),colorRgb={'ginger orange':[222,126,49],black:[35,37,42],white:[243,241,231],gray:[119,125,133],brown:[123,83,55],yellow:[228,187,54],blue:[66,128,196],red:[190,63,59],green:[69,145,86],pink:[213,123,166]};
   const wanted=(brief?.colors||[]).find(c=>colorRgb[c]);if(wanted){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=['black','white'].includes(wanted)?.06:.11;ctx.fillStyle=`rgb(${colorRgb[wanted].join(',')})`;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
@@ -1443,6 +1462,25 @@ body[data-theme="dark"] .audio-card video,body[data-theme="dark"] .audio-card au
 .settings-dialog{width:min(360px,calc(100% - 28px));border:1px solid var(--line);border-radius:14px;padding:20px;background:#fffdf4;color:#29240f;box-shadow:0 22px 70px #17130766}.settings-dialog::backdrop{background:#10131acc}.settings-dialog form{display:grid;gap:12px}.settings-dialog h2{margin:0;font-size:21px}.settings-dialog select{width:100%;padding:10px;border:1px solid #d6b43b;border-radius:8px;background:#fff;color:#29240f;font:inherit}.settings-done{justify-self:end;padding:9px 18px;border:0;border-radius:8px;background:#f4c51e;color:#28200b;font:700 14px Montserrat,Arial,sans-serif;cursor:pointer}
 @media(max-width:720px){body[data-theme="dark"] .app{grid-template-rows:54px auto 1fr}body[data-theme="dark"] .tabs{height:auto;min-height:48px;overflow-x:auto;justify-content:flex-start;padding:7px 10px}body[data-theme="dark"] .main{grid-template-columns:1fr;padding:12px;min-height:calc(100dvh - 110px)}body[data-theme="dark"] .image-main{grid-template-rows:minmax(0,1fr) auto;padding:0 0 10px}body[data-theme="dark"] .image-main .sidebar{grid-template-columns:minmax(0,1fr) 150px;padding:10px;gap:8px;margin:0 8px}body[data-theme="dark"] .image-main #promptForm{grid-template-columns:minmax(0,1fr) 150px;grid-row:1/5}body[data-theme="dark"] .image-main #prompt{min-height:70px}body[data-theme="dark"] .image-main .preview{width:min(62vw,44vh,480px)}body[data-theme="dark"] .image-main .output-head{width:min(62vw,44vh,480px)}}
 
+/* Dark desktop: fixed left navigation rail; non-image tools keep controls on the right. */
+@media (min-width:721px){
+ body[data-theme="dark"] .app{height:100dvh;min-height:100dvh;grid-template-columns:208px minmax(0,1fr);grid-template-rows:58px minmax(0,1fr);overflow:hidden}
+ body[data-theme="dark"] .top{grid-column:1/-1;grid-row:1}
+ body[data-theme="dark"] .tabs{grid-column:1;grid-row:2;width:100%;height:auto;min-height:0;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:18px 12px;gap:8px;border-right:1px solid #262b35;border-bottom:0}
+ body[data-theme="dark"] .tab{width:100%;justify-content:flex-start;text-align:left;white-space:nowrap}
+ body[data-theme="dark"] .home-main{grid-column:2;grid-row:2;width:100%;height:100%;min-height:0;margin:0;overflow:auto}
+ body[data-theme="dark"] .main{grid-column:2;grid-row:2;width:100%;height:100%;min-height:0;margin:0;padding:18px;overflow:auto;grid-template-columns:minmax(0,1fr) minmax(270px,340px);grid-template-rows:minmax(0,1fr)}
+ body[data-theme="dark"] .main:not(.image-main) .output{grid-column:1;grid-row:1;min-width:0;min-height:0}
+ body[data-theme="dark"] .main:not(.image-main) .sidebar{grid-column:2;grid-row:1;min-width:0;min-height:0;overflow:auto}
+ /* Preserve Image Generator's existing inner layout; only place the tool beside the navigation. */
+ body[data-theme="dark"] .image-main{grid-column:2;grid-row:2;height:100%;min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:0 0 14px;gap:0}
+}
+@media(max-width:720px){
+ body[data-theme="dark"] .app{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:54px auto 1fr;overflow:visible}
+ body[data-theme="dark"] .top{grid-column:1;grid-row:1}
+ body[data-theme="dark"] .tabs{grid-column:1;grid-row:2;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid #262b35}
+ body[data-theme="dark"] .main,body[data-theme="dark"] .home-main{grid-column:1;grid-row:3}
+}
 </style></head><body class="${backgroundMarkup?'photo-background':''}" data-template="${recipeIndex}">${backgroundMarkup}<header class="site-head" id="top"><a class="brand" href="#top">${safeTitle}</a><nav>${nav}</nav><a class="head-cta" href="#s0">${cta} ↗</a></header><main class="page">${finalPage}<footer class="section"><small class="eyebrow">${esc(recipe.name)} · ${palette.name} · ${esc(font[0])}</small></footer></main>${cursorScript}${interactiveSections.script}</body></html>`;
 }
 function readImageAsDataUrl(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({src:String(reader.result),name:file.name,type:file.type});reader.onerror=()=>reject(new Error(`Could not read ${file.name}.`));reader.readAsDataURL(file);});}
@@ -1527,3 +1565,5 @@ window.addEventListener('beforeunload',()=>{activeUrls.forEach(u=>URL.revokeObje
 (()=>{const toggle=document.getElementById('themeToggle');let theme='dark';try{if(localStorage.getItem('madraToolsThemeMigration')!=='dark-default-2'){theme='dark';localStorage.setItem('madraToolsUi','dark');localStorage.setItem('madraToolsThemeMigration','dark-default-2');}else{theme=localStorage.getItem('madraToolsUi')==='classic'?'classic':'dark';}}catch{}const apply=()=>{document.body.dataset.theme=theme;if(toggle)toggle.textContent=theme==='dark'?'Want the old theme? Click here for Classic.':'Switch to Dark theme';};apply();toggle?.addEventListener('click',()=>{theme=theme==='dark'?'classic':'dark';try{localStorage.setItem('madraToolsUi',theme)}catch{}apply();});})();
 </script></body>
 </html>
+
+
