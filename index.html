@@ -1728,7 +1728,95 @@ async function decodeVideoAudio(file,audioContext){
 function estimatePitch(data,sampleRate){const factor=Math.max(1,Math.floor(sampleRate/11025)),n=Math.floor(data.length/factor);if(n<256)return 0;const x=new Float32Array(n);let mean=0;for(let i=0;i<n;i++){x[i]=data[i*factor];mean+=x[i];}mean/=n;for(let i=0;i<n;i++)x[i]-=mean;const sr=sampleRate/factor,minLag=Math.max(2,Math.floor(sr/1000)),maxLag=Math.min(Math.floor(sr/65),Math.floor(n/3)),half=Math.min(n-maxLag,768),cmnd=new Float32Array(maxLag+1);let cumulative=0;for(let lag=1;lag<=maxLag;lag++){let sum=0;for(let i=0;i<half;i+=3){const d=x[i]-x[i+lag];sum+=d*d;}cumulative+=sum;cmnd[lag]=cumulative?sum*lag/cumulative:1;}let candidate=0;for(let lag=minLag;lag<=maxLag;lag++)if(cmnd[lag]<.18){while(lag<maxLag&&cmnd[lag+1]<cmnd[lag])lag++;candidate=lag;break;}if(!candidate){let best=1;for(let lag=minLag;lag<=maxLag;lag++)if(cmnd[lag]<best){best=cmnd[lag];candidate=lag;}if(best>.38)return 0;}const a=cmnd[candidate-1]||cmnd[candidate],b=cmnd[candidate],c=cmnd[candidate+1]||b,den=2*a-4*b+2*c,offset=Math.abs(den)>1e-9?Math.max(-.5,Math.min(.5,(a-c)/den)):0;return sr/(candidate+offset);}
 function encodeWav(samples,sampleRate){const buffer=new ArrayBuffer(44+samples.length*2),view=new DataView(buffer);const write=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i));};write(0,'RIFF');view.setUint32(4,36+samples.length*2,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,samples.length*2,true);for(let i=0;i<samples.length;i++)view.setInt16(44+i*2,Math.max(-1,Math.min(1,samples[i]))*32767,true);return new Blob([buffer],{type:'audio/wav'});}
 async function seedOutputBlob(output){if(output instanceof Blob)return output;if(output?.url){const url=new URL(output.url,'https://plachta-seed-vc.hf.space/').href,response=await fetch(url);if(!response.ok)throw Error('Seed-VC finished, but its converted audio could not be downloaded.');return response.blob();}if(typeof output==='string'&&/^https?:|^blob:|^data:/.test(output)){const response=await fetch(output);if(!response.ok)throw Error('Could not download Seed-VC output audio.');return response.blob();}if(Array.isArray(output)&&typeof output[0]==='number'&&output[1]){const samples=output[1] instanceof Float32Array?output[1]:Float32Array.from(output[1]);return encodeWav(samples,output[0]);}if(output?.data&&Array.isArray(output.data)&&typeof output.sampling_rate==='number')return encodeWav(Float32Array.from(output.data),output.sampling_rate);throw Error('Seed-VC returned no converted audio file.');}
-async function runSeedVcSynthesis(){if(!audioBytes||!referenceBytes)return;synthButton.disabled=true;videoDownload.hidden=true;$('resultVideo').hidden=true;$('audioStatus').textContent='Preparing audio for Seed-VC…';setAudioProgress(4,'Preparing source audio');let ctx=null;try{ctx=new AudioContext();let sourceUpload=audioBytes;if(audioBytes.type.startsWith('video/')){const extracted=await decodeVideoAudio(audioBytes,ctx),mono=monoFromChannels(Array.from({length:extracted.numberOfChannels},(_,ch)=>extracted.getChannelData(ch)),extracted.length);sourceUpload=new File([encodeWav(mono,extracted.sampleRate)],'source-audio.wav',{type:'audio/wav'});}const referenceBuffer=await ctx.decodeAudioData(await referenceBytes.arrayBuffer());if(referenceBuffer.duration<1)throw Error('The reference sample must be at least one second long.');if(referenceBuffer.duration>30)throw Error('The reference sample must be 30 seconds or shorter. Seed-VC uses up to 25 seconds.');setAudioProgress(12,'Connecting to Seed-VC');$('audioStatus').textContent='Connecting to the public Seed-VC Space…';const{Client,handle_file}=await import('https://cdn.jsdelivr.net/npm/@gradio/client@2.8.0/dist/index.min.js');const app=await Client.connect('Plachta/Seed-VC',{events:['data','status'],status_callback:space=>{if(space?.status==='sleeping'||space?.status==='building')$('audioStatus').textContent='Waking Seed-VC…';}});setAudioProgress(18,'Uploading audio');$('audioStatus').textContent='Uploading source and reference audio…';const submission=app.submit('/predict',[handle_file(sourceUpload),handle_file(referenceBytes),25,1,.7,true,true,0]);let convertedOutput=null,streamChunks=0;for await(const event of submission){if(event.type==='status'){if(event.stage==='pending'){$('audioStatus').textContent=event.position!=null?`Waiting for Seed-VC · queue position ${event.position}`:'Waiting for Seed-VC…';setAudioProgress(event.position?Math.max(20,32-Math.min(12,event.position)):25,'Waiting for Seed-VC');}else if(event.stage==='generating'){$('audioStatus').textContent='Seed-VC is converting the voice…';setAudioProgress(38,'Converting voice');}}else if(event.type==='data'&&Array.isArray(event.data)){if(event.data[1])convertedOutput=event.data[1];else{streamChunks++;$('audioStatus').textContent='Seed-VC is converting audio chunks…';setAudioProgress(Math.min(68,40+streamChunks*2),'Converting voice');}}}if(!convertedOutput)throw Error('Seed-VC ended without returning converted audio. Try again when the public Space is less busy.');setAudioProgress(72,'Preparing square video');$('audioStatus').textContent='Analyzing converted voice for animation…';const convertedBlob=await seedOutputBlob(convertedOutput),convertedBuffer=await ctx.decodeAudioData(await convertedBlob.arrayBuffer()),mono=monoFromChannels(Array.from({length:convertedBuffer.numberOfChannels},(_,ch)=>convertedBuffer.getChannelData(ch)),convertedBuffer.length),hop=.08,frame=Math.max(1024,Math.floor(convertedBuffer.sampleRate*.08)),step=Math.max(1,Math.floor(convertedBuffer.sampleRate*hop)),frames=Math.ceil(mono.length/step),levels=[],pitches=[];for(let f=0;f<frames;f++){const start=f*step,end=Math.min(mono.length,start+frame);let energy=0;for(let i=start;i<end;i++)energy+=mono[i]*mono[i];const rms=Math.sqrt(energy/Math.max(1,end-start));pitches.push(rms>.00035?estimatePitch(mono.slice(start,Math.min(mono.length,start+4096)),convertedBuffer.sampleRate):0);levels.push(Math.max(.45,Math.min(1,rms*5)));}let smooth=.45;for(let i=0;i<levels.length;i++){smooth=levels[i]>smooth?smooth*.35+levels[i]*.65:smooth*.82+levels[i]*.18;levels[i]=smooth;}await exportJedynusVideo(convertedBuffer,audioBytes.name||'Mądra Jedynus',pitches,levels);}catch(error){console.error(error);$('audioStatus').textContent=error instanceof Error?error.message:'Seed-VC could not create the video.';}finally{if(ctx)await ctx.close();refreshSynthButton();}}
+async function runSeedVcSynthesis(){
+  if(!audioBytes||!referenceBytes)return;
+  synthButton.disabled=true;videoDownload.hidden=true;$('resultVideo').hidden=true;
+  $('audioStatus').textContent='Preparing audio for Seed-VC…';setAudioProgress(4,'Preparing source audio');
+  let ctx=null;
+  try{
+    ctx=new AudioContext();
+    let sourceUpload=audioBytes;
+    if(audioBytes.type.startsWith('video/')){
+      const extracted=await decodeVideoAudio(audioBytes,ctx);
+      const mono=monoFromChannels(Array.from({length:extracted.numberOfChannels},(_,ch)=>extracted.getChannelData(ch)),extracted.length);
+      sourceUpload=new File([encodeWav(mono,extracted.sampleRate)],'source-audio.wav',{type:'audio/wav'});
+    }
+    const referenceBuffer=await ctx.decodeAudioData(await referenceBytes.arrayBuffer());
+    if(referenceBuffer.duration<1)throw Error('The built-in Mądra Jedynus voice sample is shorter than one second.');
+    setAudioProgress(12,'Connecting to Seed-VC');$('audioStatus').textContent='Connecting to the public Seed-VC Space…';
+    const{Client,handle_file}=await import('https://cdn.jsdelivr.net/npm/@gradio/client@2.8.0/dist/index.min.js');
+    const app=await Client.connect('Plachta/Seed-VC',{events:['data','status'],space_status:space=>{if(space?.status==='sleeping'||space?.status==='building')$('audioStatus').textContent='Waking Seed-VC…';}});
+    setAudioProgress(18,'Uploading audio');$('audioStatus').textContent='Uploading source audio…';
+    const submission=app.submit('/predict',[handle_file(sourceUpload),handle_file(referenceBytes),25,1,.7,true,true,0]);
+    let convertedOutput=null,serviceError='',streamChunks=0,dataEvents=0;
+    const streamedParts=[];
+    for await(const event of submission){
+      if(event.type==='status'){
+        if(event.stage==='error'||event.success===false){serviceError=event.message||('Seed-VC reported an error'+(event.code?' ('+event.code+')':'' )+'.');continue;}
+        if(event.stage==='pending'){
+          $('audioStatus').textContent=event.position!=null?'Waiting for Seed-VC · queue position '+event.position:'Waiting for Seed-VC…';
+          setAudioProgress(event.position?Math.max(20,32-Math.min(12,event.position)):25,'Waiting for Seed-VC');
+        }else if(event.stage==='generating'){
+          $('audioStatus').textContent='Seed-VC is converting the voice…';setAudioProgress(38,'Converting voice');
+        }else if(event.stage==='complete'){
+          $('audioStatus').textContent='Seed-VC finished; collecting converted audio…';setAudioProgress(68,'Collecting converted audio');
+        }
+      }else if(event.type==='data'){
+        dataEvents++;
+        const outputs=Array.isArray(event.data)?event.data:(Array.isArray(event.data?.data)?event.data.data:null);
+        if(outputs){
+          if(outputs[1]!=null)convertedOutput=outputs[1];
+          if(outputs[0]!=null){streamedParts.push(outputs[0]);streamChunks++;}
+          $('audioStatus').textContent='Seed-VC is converting audio chunks…';
+          setAudioProgress(Math.min(68,40+streamChunks*2),'Converting voice');
+        }else if(event.data&&typeof event.data==='object'){
+          if(event.data.full_output)convertedOutput=event.data.full_output;
+          else if(event.data.audio)streamedParts.push(event.data.audio);
+        }
+      }
+    }
+    if(serviceError)throw Error('Seed-VC failed: '+serviceError);
+    if(!convertedOutput&&streamedParts.length){
+      $('audioStatus').textContent='Joining converted audio chunks…';setAudioProgress(70,'Joining audio chunks');
+      const decoded=[];
+      for(const part of streamedParts){
+        const blob=await seedOutputBlob(part);
+        decoded.push(await ctx.decodeAudioData(await blob.arrayBuffer()));
+      }
+      const sampleRate=decoded[0].sampleRate;
+      if(decoded.some(chunk=>chunk.sampleRate!==sampleRate))throw Error('Seed-VC returned audio chunks with different sample rates. Please retry.');
+      const monoChunks=decoded.map(chunk=>monoFromChannels(Array.from({length:chunk.numberOfChannels},(_,ch)=>chunk.getChannelData(ch)),chunk.length));
+      const totalLength=monoChunks.reduce((total,chunk)=>total+chunk.length,0);
+      const joined=ctx.createBuffer(1,totalLength,sampleRate);let offset=0;
+      for(const chunk of monoChunks){joined.copyToChannel(chunk,0,offset);offset+=chunk.length;}
+      convertedOutput=joined;
+    }
+    if(!convertedOutput){
+      if(dataEvents===0)throw Error('Seed-VC returned no result data. The Space may have rejected the job or run out of GPU time; try again later.');
+      throw Error('Seed-VC sent no converted audio. Check the Space status or try again later.');
+    }
+    setAudioProgress(72,'Preparing square video');$('audioStatus').textContent='Analyzing converted voice for animation…';
+    let convertedBuffer;
+    if(convertedOutput instanceof AudioBuffer)convertedBuffer=convertedOutput;
+    else{const convertedBlob=await seedOutputBlob(convertedOutput);convertedBuffer=await ctx.decodeAudioData(await convertedBlob.arrayBuffer());}
+    const mono=monoFromChannels(Array.from({length:convertedBuffer.numberOfChannels},(_,ch)=>convertedBuffer.getChannelData(ch)),convertedBuffer.length);
+    const hop=.08,frame=Math.max(1024,Math.floor(convertedBuffer.sampleRate*.08)),step=Math.max(1,Math.floor(convertedBuffer.sampleRate*hop)),frames=Math.ceil(mono.length/step),levels=[],pitches=[];
+    for(let f=0;f<frames;f++){
+      const start=f*step,end=Math.min(mono.length,start+frame);let energy=0;
+      for(let i=start;i<end;i++)energy+=mono[i]*mono[i];
+      const rms=Math.sqrt(energy/Math.max(1,end-start));
+      pitches.push(rms>.00035?estimatePitch(mono.slice(start,Math.min(mono.length,start+4096)),convertedBuffer.sampleRate):0);
+      levels.push(Math.max(.45,Math.min(1,rms*5)));
+    }
+    let smooth=.45;for(let i=0;i<levels.length;i++){smooth=levels[i]>smooth?smooth*.35+levels[i]*.65:smooth*.82+levels[i]*.18;levels[i]=smooth;}
+    await exportJedynusVideo(convertedBuffer,audioBytes.name||'Mądra Jedynus',pitches,levels);
+  }catch(error){
+    console.error('Mądra Jedynus Synth error:',error);
+    $('audioStatus').textContent=error instanceof Error?error.message:'Seed-VC could not create the video.';
+  }finally{
+    if(ctx)await ctx.close();refreshSynthButton();
+  }
+}
 synthButton.addEventListener('click',async()=>{
   if(!audioBytes)return;
   if(synthModel.value==='seedvc'){await runSeedVcSynthesis();return;}
