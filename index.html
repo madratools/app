@@ -10,257 +10,558 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--red:#c4122f;--red-dark:#9b0d24;--ink:#1d1a1a;--paper:#f1efee;--line:#d9d4d2;--muted:#6d6664;font-family:"Comic Sans MS","Comic Sans",cursive;color-scheme:light}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:15px/1.45 "Comic Sans MS","Comic Sans",cursive}
-button,input,textarea,select{font-family:inherit}
-button,input,textarea{font:inherit}
+/* =====================================================================
+   MądraTools — ujednolicony interfejs desktopowy
+   Jeden szablon dla każdej zakładki: [karta ustawień] + [karta wyniku]
+   Dwa motywy sterowane wyłącznie zmiennymi: classic i dark
+   ===================================================================== */
+
+/* ---------- Zmienne wspólne ---------- */
+:root{
+  --rail-w:244px;
+  --top-h:64px;
+  --head-h:92px;
+  --radius:16px;
+  --radius-sm:10px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+
+/* ---------- Motyw: Classic (ciepły, żółty) ---------- */
+body[data-theme="classic"]{
+  color-scheme:light;
+  --font:"Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue",cursive,sans-serif;
+  --bg:#f6f1e0;
+  --surface:#fffdf6;
+  --surface-2:#faf4de;
+  --input:#ffffff;
+  --border:#e6dcb8;
+  --border-strong:#cdb862;
+  --field-border:#dccf9c;
+  --text:#2a2410;
+  --muted:#6f6339;
+  --accent:#f4c51e;
+  --accent-hover:#ffd340;
+  --accent-text:#2b2200;
+  --accent-line:#d9a900;
+  --fill:#a87b00;
+  --track:#eadfb4;
+  --focus:#a87b00;
+  --ring:rgba(168,123,0,.2);
+  --hover:#f9efc3;
+  --top-bg:#f4c51e;
+  --top-text:#2b2200;
+  --top-line:#c99700;
+  --top-line-w:3px;
+  --rail-bg:#fffdf6;
+  --danger:#b3261e;
+  --success:#2c6b2f;
+  --warn-bg:#fff1c6;
+  --warn-border:#e0b83a;
+  --warn-text:#5a4300;
+  --code-bg:#fffef9;
+  --code-fg:#2b2410;
+  --code-bar:#f6efd3;
+  --check-a:#f1e9c9;
+  --check-b:#fffdf6;
+  --shadow:0 1px 2px rgba(70,50,0,.06),0 10px 30px rgba(70,50,0,.07);
+  --backdrop:rgba(30,22,0,.55);
+  --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%236f6339' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ---------- Motyw: Dark (domyślny) ---------- */
+body[data-theme="dark"]{
+  color-scheme:dark;
+  --font:Montserrat,"Segoe UI",Arial,sans-serif;
+  --bg:#0a0c11;
+  --surface:#10141b;
+  --surface-2:#0d1117;
+  --input:#0a0d13;
+  --border:#252c37;
+  --border-strong:#3a4351;
+  --field-border:#313947;
+  --text:#eef1f7;
+  --muted:#9aa4b5;
+  --accent:#e8edf5;
+  --accent-hover:#ffffff;
+  --accent-text:#12151b;
+  --accent-line:#e8edf5;
+  --fill:#e8edf5;
+  --track:#252c37;
+  --focus:#9fb0cf;
+  --ring:rgba(159,176,207,.2);
+  --hover:#1a202a;
+  --top-bg:#0d1016;
+  --top-text:#eef1f7;
+  --top-line:#252c37;
+  --top-line-w:1px;
+  --rail-bg:#0d1016;
+  --danger:#ff9b9b;
+  --success:#9fe0bb;
+  --warn-bg:#2a2314;
+  --warn-border:#6b5722;
+  --warn-text:#e8d49a;
+  --code-bg:#080a0f;
+  --code-fg:#d6deea;
+  --code-bar:#10141b;
+  --check-a:#151a22;
+  --check-b:#10141b;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35);
+  --backdrop:rgba(0,0,0,.65);
+  --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%239aa4b5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ---------- Reset ---------- */
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}
-.app{min-height:100vh;display:grid;grid-template-rows:auto auto 1fr}
-.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#fff;border-bottom:2px solid var(--red)}
-.brand{font-size:17px;font-weight:700;letter-spacing:-.02em}
-.brand-logo{display:block;width:190px;height:auto;max-height:46px;object-fit:contain}.home-main{grid-column:1/-1;grid-row:3;width:100%;min-height:calc(100vh - 112px);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 18px;text-align:center}.home-logo{display:block;width:min(820px,90vw);height:auto;max-height:42vh;object-fit:contain}.home-main h1{margin:8px 0 0;font-size:clamp(24px,4vw,40px);line-height:1.15}.home-main p{margin:0;color:var(--muted);font-size:14px}.icon{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tab{gap:6px}.generate{display:inline-flex;align-items:center;justify-content:center;gap:8px}.generation-model-row{display:flex;align-items:end;gap:8px;margin-top:14px}.generation-model-select{display:grid;gap:5px;flex:0 1 54%;min-width:0;color:#fff}.generation-model-select span{font-size:11px;font-weight:700}.generation-model-select select{box-sizing:border-box;width:100%;min-width:0;height:43px;padding:0 8px;border:1px solid #ffffffa8;border-radius:3px;background:#fff;color:#342900;font:700 11px "Comic Sans MS","Comic Sans",cursive}.generation-model-row .generate{flex:1;min-width:0;height:43px;padding:8px 10px;white-space:nowrap}.output-head .actions{display:flex;align-items:center;gap:6px}
-.top-mark{color:var(--muted);font-size:12px}
-.main{grid-row:3;width:min(980px,calc(100% - 32px));margin:18px auto;display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;min-height:0}
-.sidebar{background:var(--red);color:#fff;padding:22px;display:flex;flex-direction:column;gap:18px;min-height:430px}
-.heading{font-size:24px;line-height:1.15;font-weight:700;margin:0}
-.subheading{font-size:13px;color:#ffe0e4;margin:-10px 0 2px}
-.field{display:grid;gap:7px}
-label{font-size:13px;font-weight:700}
-textarea{width:100%;min-height:150px;resize:vertical;border:1px solid #ffffffa8;border-radius:3px;background:#fff;color:var(--ink);padding:11px 12px;outline:none;line-height:1.5}
-textarea:focus{outline:2px solid #ffdce1;outline-offset:2px}
-.generate{border:1.5px solid #ffe27a;background:#ffe27a;color:#443300;font-weight:700;padding:11px 14px;border-radius:3px;text-align:center}
-.generate:hover:not(:disabled){background:#ffe9ec}
-.status{min-height:20px;font-size:12px;color:#ffe0e4}
-.status.error{color:#fff;font-weight:700}
-.status.success{color:#fff}
-.progress-wrap{height:5px;width:100%;background:#ffffff48;overflow:hidden}
-.progress{height:100%;width:0;background:#fff;transition:width .18s linear}
-.output{background:#fff;border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:430px;gap:14px}
-.output-head{width:300px;max-width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}
-.download-row{display:flex;gap:8px;align-items:center}.download{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 10px;border-radius:3px;font-size:12px;font-weight:600}
-.download:hover{border-color:var(--red);color:var(--red)}
-.feedback{width:300px;max-width:100%;display:grid;gap:8px;text-align:center}
-.rate-result{width:100%;min-height:54px;border:2px solid #d5a900;border-radius:8px;background:#ffe27a;color:#443300;font:900 17px "Comic Sans MS","Comic Sans",cursive;letter-spacing:.04em;cursor:pointer;box-shadow:0 3px 0 #ba9200}
-.rate-result:hover{background:#ffedab}.rate-result:disabled{opacity:.58;cursor:default;box-shadow:none}
-.feedback-note{min-height:16px;font-size:12px;color:var(--muted)}
-.rating-dialog{width:min(500px,calc(100% - 28px));border:1px solid #d6b43b;border-radius:12px;padding:22px;background:#fffdf4;color:#29240f;box-shadow:0 22px 70px #17130766}.rating-dialog::backdrop{background:#16130bcc}.rating-dialog h2{margin:0 0 5px;font-size:23px}.rating-intro{margin:0 0 16px;color:#625522;font-size:13px}.rating-category{padding:12px 0;border-top:1px solid #e8dfbf}.rating-category label{display:block;margin-bottom:8px;font-size:15px;font-weight:800}.stars{display:flex;gap:7px}.star{width:42px;height:40px;border:1px solid #dfcf94;border-radius:7px;background:#fff;color:#9a8b5a;font-size:25px;line-height:1;cursor:pointer}.star[aria-pressed=true],.star:hover{background:#ffe27a;border-color:#c49b00;color:#775700}.rating-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.rating-actions button{height:40px;padding:0 18px;border-radius:7px;font:700 14px "Comic Sans MS","Comic Sans",cursive}.rating-cancel{border:1px solid #d9d0b1;background:#fff;color:#40381e}.rating-save{border:1px solid #ad8500;background:#f4c51e;color:#362a00}.rating-save:disabled{opacity:.5;cursor:not-allowed}
-.preview{width:min(560px,100%);height:auto;aspect-ratio:var(--image-aspect,1);max-height:66vh;background:#e8e5e3;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
-.preview canvas{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;image-rendering:auto}
-.empty{padding:20px;text-align:center;color:#817a77;font-size:13px}
-.footer{grid-column:1/-1;margin:0;text-align:center;color:#817a77;font-size:11px}
-@media(max-width:720px){.main{grid-template-columns:1fr;margin:16px auto}.sidebar{min-height:0}.output{min-height:360px}.top{padding:0 16px}}
- .tabs{grid-row:2;align-self:start;width:max-content;max-width:calc(100% - 24px);margin:12px auto 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;background:transparent}.tab{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:32px;height:32px;width:auto;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;border-radius:4px;font-size:12px;line-height:1;font-weight:600;letter-spacing:0}.tab.active{background:var(--red);border-color:var(--red);color:#fff}.audio-main{grid-template-columns:320px minmax(0,1fr)}.audio-sidebar{background:#24212a}.audio-output{align-items:stretch}.audio-card{width:min(560px,100%);margin:auto}.audio-card h2{margin-top:0}.audio-card p{color:var(--muted)}.audio-card audio,.audio-card video{display:block;width:min(560px,100%);aspect-ratio:1/1;object-fit:contain;background:#fff;margin:16px auto}.audio-card .download-row{display:flex;gap:8px;align-items:center}.download{display:inline-block;text-decoration:none}.audio-sidebar input{color:#fff;font-size:13px}.audio-sidebar select{width:100%;padding:10px 12px;border:1px solid #ffffffa8;border-radius:3px;background:#fff;color:var(--ink)}@media(max-width:720px){.tabs{margin-top:10px;gap:6px;flex-wrap:wrap}.tab{min-height:30px;height:30px;padding:6px 9px;font-size:12px}.audio-main{grid-template-columns:1fr}}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+::placeholder{color:var(--muted);opacity:.7}
+h1,h2,p{margin:0}
+.icon{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
-:root{--red:#f4c51e;--red-dark:#674c00;--paper:#fbf8ee;--ink:#221c0a;--line:#e4ddc6;--muted:#776c4a}
-.sidebar,.audio-sidebar{background:var(--red);color:#2b240e}
-.subheading,.status{color:#53420d}
-.status.error{color:#762d00}.status.success{color:#443500}
-.generate{background:#fff8dc;color:var(--red-dark);border-color:#e8be2f}.generate:hover:not(:disabled){background:#ffefad}
-textarea:focus{outline-color:#9a7700}
-.audio-sidebar input{color:#2b240e}
-.progress-info{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:#53420d}
-.progress-wrap{height:7px;border:1px solid #d6b43b;border-radius:8px;background:#fff8d8;overflow:hidden}
-.progress{height:100%;width:0;background:#725700;transition:width .18s linear}
-.generate,.generate:disabled{background:#ffe27a;color:#443300;border-color:#f1c83e;opacity:1;cursor:pointer}.generate:hover:not(:disabled){background:#ffedab}.generate:disabled{background:#ffe99b;color:#594b24;cursor:default}
-.status,.progress-info,.top,.output-head,.footer,.brand{font-family:"Comic Sans MS","Comic Sans",cursive}
-.training-open{width:100%;margin:12px 0 14px;padding:10px 12px;border:1px solid #b98f00;border-radius:4px;background:#fff3a6;color:#493800;font:700 13px "Comic Sans MS","Comic Sans",cursive;cursor:pointer}.training-open:hover{background:#ffea74}.training-modal{box-sizing:border-box;min-width:0;width:min(480px,calc(100vw - 28px));max-height:88vh;overflow:auto;border:1px solid #d6b43b;border-radius:10px;padding:22px;background:#fffdf4;color:#29240f;box-shadow:0 20px 70px #17130755}.training-modal::backdrop{background:#16130bcc}.training-modal-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.training-modal h2{margin:0;font-size:20px}.training-modal>p{font-size:12px;line-height:1.5}.training-close{width:32px;height:32px;border:0;border-radius:50%;background:#fff3a6;color:#493800;font-size:22px;cursor:pointer}.training-modal textarea{min-height:105px;border-color:#d6c782;font:13px/1.5 "Comic Sans MS","Comic Sans",cursive}.training-modal .field{margin:14px 0}.training-warning{padding:10px;border-left:3px solid #d79b00;background:#fff4d0;color:#563f00}.training-subject-warning{margin:14px 0;padding:16px;border:2px solid #c33b18;border-radius:8px;background:#ffe0c9;color:#721b08;text-align:center;font-size:19px;font-weight:900;line-height:1.3;box-shadow:0 3px 0 #c33b1830}.training-consent{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.4}.training-consent input{margin-top:2px}.training-submit{width:100%;margin-top:12px;background:#fff3a6!important;color:#493800!important}.training-submit:disabled{opacity:.65!important;cursor:not-allowed!important}.training-status{margin-top:9px;font-size:11px;line-height:1.45;color:#53420d}.upload-control{position:relative}.upload-control input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.media-drop{display:flex;flex-direction:column;align-items:center;gap:7px;padding:17px 12px;border:1px dashed #876d12;border-radius:8px;background:#fff9df;color:#453700;text-align:center;cursor:pointer}.media-drop:hover,.media-drop.dragover{background:#ffefad;border-color:#554000}.media-drop b{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.media-drop small,#mediaFileList{font-size:11px;color:#625522}.media-drop .upload-icon{font-size:22px}.upload-control small{display:block;margin-top:6px;line-height:1.4}
-.tab.active{color:#312500}
-.vote:hover,.vote[aria-pressed=true]{border-color:var(--red-dark);color:var(--red-dark);background:#fff9e6}
-.download:hover{border-color:var(--red-dark);color:var(--red-dark)}
+/* ---------- Szkielet aplikacji ---------- */
+.app{height:100dvh;display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);grid-template-rows:var(--top-h) minmax(0,1fr)}
+.top{grid-column:1/-1;grid-row:1;display:flex;align-items:center;padding:0 24px;background:var(--top-bg);color:var(--top-text);border-bottom:var(--top-line-w) solid var(--top-line)}
+.brand-logo{display:block;height:44px;width:auto;max-width:220px;object-fit:contain}
+body[data-theme="classic"] .brand-logo,body[data-theme="classic"] .home-logo{filter:drop-shadow(0 1.5px 0 rgba(120,70,0,.6))}
 
-.code-main{grid-template-columns:320px minmax(0,1fr)}.code-sidebar .field textarea{min-height:180px}.code-output{align-items:stretch;justify-content:flex-start}.code-output .output-head{width:100%}.code-output #htmlCode{width:100%;height:min(68vh,720px);min-height:360px;resize:vertical;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}.code-actions{display:flex;gap:6px}.audio-progress-info[hidden],.progress-info[hidden]{display:none!important}
-.music-main{grid-template-columns:250px minmax(0,1fr)}.music-sidebar{min-height:300px}.music-output{align-items:stretch;justify-content:flex-start;gap:16px}.music-select{width:100%;border:1px solid #d9c978;border-radius:8px;padding:11px 12px;background:#fffdf4;color:#29240f;font:inherit}.music-generate,.music-generate:disabled{background:#fff3a6!important;color:#493800!important;border-color:#e8bd28!important;opacity:1!important;filter:none!important;box-shadow:none!important}.music-generate:hover:not(:disabled){background:#ffea74!important}.music-generate:active{background:#ffe45c!important}.music-progress-wrap{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px}.music-progress-track{height:8px;background:#fff6d8;border-radius:8px;overflow:hidden;flex:1}.music-progress-track div{height:100%;width:0;background:#c99500;transition:width .15s}.music-player{display:grid;gap:12px;width:100%}.music-player audio{width:100%}.music-player .download{justify-self:start}@media(max-width:720px){.music-main{grid-template-columns:1fr}.music-sidebar{min-height:0}}
-.settings-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:13px;font-weight:600;line-height:1}.settings-open .icon{width:16px;height:16px}.settings-open:hover{border-color:var(--red-dark)}.settings-done{font-family:inherit;font-size:14px;font-weight:700}.theme-announcement{margin:4px 0 0;color:var(--muted);font-size:13px}.settings-open .settings-gear{width:17px;height:17px}
-/* Optional modern dark interface; Classic remains the default unchanged. */
-body[data-theme="dark"]{--paper:#0b0d12;--ink:#eef1f7;--line:#262b35;--muted:#99a2b3;color-scheme:dark;background:var(--paper);color:var(--ink);font-family:Montserrat,Arial,sans-serif}
-body[data-theme="dark"],body[data-theme="dark"] button,body[data-theme="dark"] input,body[data-theme="dark"] textarea,body[data-theme="dark"] select{font-family:Montserrat,Arial,sans-serif}
-body[data-theme="dark"] .app{min-height:100dvh;grid-template-rows:58px 52px 1fr;background:#0b0d12}
-body[data-theme="dark"] .top{background:#0d1016;border-color:#262b35}
-body[data-theme="dark"] .tabs{width:100%;max-width:none;height:52px;margin:0;padding:0 20px;align-self:stretch;background:#0d1016;border-bottom:1px solid #262b35;gap:8px}
-body[data-theme="dark"] .tab{height:34px;min-height:34px;border-color:#2a303b;background:#141821;color:#c5ccda;border-radius:8px}
-body[data-theme="dark"] .tab.active{background:#edf1f8;border-color:#edf1f8;color:#12151b}
-body[data-theme="dark"] .settings-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 12px;border:1px solid #303744;border-radius:10px;background:#171b24;color:#e8edf5;font-size:13px;font-weight:600}
-body[data-theme="dark"] .settings-open:hover{background:#242a35}
-body[data-theme="dark"] .main{width:100%;min-height:calc(100dvh - 110px);margin:0;padding:22px clamp(16px,3vw,44px);gap:18px;grid-template-columns:minmax(280px,340px) minmax(0,1fr)}
-body[data-theme="dark"] .sidebar,body[data-theme="dark"] .audio-sidebar{background:#12161e;color:#eef1f7;border:1px solid #252c37;border-radius:16px}
-body[data-theme="dark"] .output{background:#10141b;color:#eef1f7;border:1px solid #252c37;border-radius:16px}
-body[data-theme="dark"] .subheading,body[data-theme="dark"] .status,body[data-theme="dark"] .progress-info{color:#aab3c2}
-body[data-theme="dark"] .status.error{color:#ff9b9b}body[data-theme="dark"] .status.success{color:#9fe0bb}
-body[data-theme="dark"] textarea,body[data-theme="dark"] select,body[data-theme="dark"] .music-select{background:#0d1118;color:#f0f3f8;border-color:#313947;border-radius:10px}
-body[data-theme="dark"] textarea:focus{outline-color:#98a8c4}
-body[data-theme="dark"] .generate,body[data-theme="dark"] .generate:disabled,body[data-theme="dark"] .music-generate,body[data-theme="dark"] .music-generate:disabled{background:#e8edf5!important;color:#141820!important;border:1px solid #e8edf5!important;border-radius:10px;opacity:1!important;filter:none!important;box-shadow:none!important}
-body[data-theme="dark"] .generate:hover:not(:disabled),body[data-theme="dark"] .music-generate:hover:not(:disabled){background:#fff!important}
-body[data-theme="dark"] .training-open,body[data-theme="dark"] .download{background:#1b212b;color:#e5eaf2;border-color:#303847;border-radius:9px}
-body[data-theme="dark"] .download:hover{border-color:#aab5c7;color:#fff}
-body[data-theme="dark"] .preview{background:#151a22;border-color:#303744;border-radius:14px;width:min(560px,100%);height:auto;max-height:66vh;aspect-ratio:var(--image-aspect,1)}
-body[data-theme="dark"] .preview canvas{width:100%;height:100%}
-body[data-theme="dark"] .empty{color:#a9b1bf}body[data-theme="dark"] .theme-announcement{color:#aab3c2}
-body[data-theme="dark"] .footer{display:none}
-body[data-theme="dark"] .image-main{grid-column:1/-1;grid-row:3;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:calc(100dvh - 110px);padding:0 0 14px;gap:0}
-body[data-theme="dark"] .image-main .output{grid-column:1;grid-row:1;min-height:0;border:0;border-radius:0;background:transparent;padding:16px}
-body[data-theme="dark"] .image-main .output-head{width:min(56vh, min(72vw,560px))}
-body[data-theme="dark"] .image-main .sidebar{grid-column:1;grid-row:2;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);grid-template-rows:auto auto auto auto;align-items:end;gap:9px 14px;padding:14px clamp(16px,4vw,56px);background:#10141b;border:1px solid #252c37;border-radius:16px;margin:0 clamp(12px,2vw,24px)}
-body[data-theme="dark"] .image-main .heading,body[data-theme="dark"] .image-main .subheading{display:none}
-body[data-theme="dark"] .image-main .training-open{grid-column:2;grid-row:1;width:auto;margin:0;padding:8px 12px}
-body[data-theme="dark"] .image-main #promptForm{grid-column:1;grid-row:1/5;display:grid;grid-template-columns:minmax(0,1fr) 240px;align-items:end;gap:12px;margin:0}
-body[data-theme="dark"] .image-main #promptForm .field{min-width:0}
-body[data-theme="dark"] .image-main #prompt{min-height:66px;max-height:132px;resize:vertical}
-body[data-theme="dark"] .image-main .generation-model-row{display:grid;grid-template-columns:1fr;align-content:end;gap:9px;margin:0}
-body[data-theme="dark"] .image-main .generation-model-select{width:100%;max-width:none}
-body[data-theme="dark"] .image-main #generate{width:100%;min-height:44px}
-body[data-theme="dark"] .image-main #status{grid-column:2;grid-row:2;min-height:18px}
-body[data-theme="dark"] .image-main #progressInfo{grid-column:2;grid-row:3}
-body[data-theme="dark"] .image-main #progressWrap{grid-column:2;grid-row:4}
-body[data-theme="dark"] .rate-result{background:#e8edf5;color:#11151b;border-color:#e8edf5;box-shadow:none;font-family:Montserrat,Arial,sans-serif}
-body[data-theme="dark"] .rating-dialog,body[data-theme="dark"] .training-modal,body[data-theme="dark"] .settings-dialog{background:#151a22;color:#eef1f7;border-color:#303744}
-body[data-theme="dark"] .rating-intro,body[data-theme="dark"] .training-modal>p{color:#abb4c3}
-body[data-theme="dark"] .rating-category{border-color:#303744}
-body[data-theme="dark"] .star,body[data-theme="dark"] .training-close{background:#202631;color:#dae1ec;border-color:#3a4351}
-body[data-theme="dark"] .star[aria-pressed=true],body[data-theme="dark"] .star:hover{background:#e8edf5;color:#141820;border-color:#e8edf5}
-body[data-theme="dark"] .music-progress-track,body[data-theme="dark"] .progress-wrap{background:#252c37;border-color:#3a4351}body[data-theme="dark"] .progress{background:#e8edf5}
-body[data-theme="dark"] .audio-card video,body[data-theme="dark"] .audio-card audio{background:#0c1016}
-.settings-dialog{width:min(360px,calc(100% - 28px));border:1px solid var(--line);border-radius:14px;padding:20px;background:#fffdf4;color:#29240f;box-shadow:0 22px 70px #17130766}.settings-dialog::backdrop{background:#10131acc}.settings-dialog form{display:grid;gap:12px}.settings-dialog h2{margin:0;font-size:21px}.settings-dialog select{width:100%;padding:10px;border:1px solid #d6b43b;border-radius:8px;background:#fff;color:#29240f;font:inherit}.settings-done{justify-self:end;padding:9px 18px;border:0;border-radius:8px;background:#f4c51e;color:#28200b;font:700 14px Montserrat,Arial,sans-serif;cursor:pointer}
-@media(max-width:720px){body[data-theme="dark"] .app{grid-template-rows:54px auto 1fr}body[data-theme="dark"] .tabs{height:auto;min-height:48px;overflow-x:auto;justify-content:flex-start;padding:7px 10px}body[data-theme="dark"] .main{grid-template-columns:1fr;padding:12px;min-height:calc(100dvh - 110px)}body[data-theme="dark"] .image-main{grid-template-rows:minmax(0,1fr) auto;padding:0 0 10px}body[data-theme="dark"] .image-main .sidebar{grid-template-columns:minmax(0,1fr) 150px;padding:10px;gap:8px;margin:0 8px}body[data-theme="dark"] .image-main #promptForm{grid-template-columns:minmax(0,1fr) 150px;grid-row:1/5}body[data-theme="dark"] .image-main #prompt{min-height:70px}body[data-theme="dark"] .image-main .preview{width:min(62vw,44vh,480px)}body[data-theme="dark"] .image-main .output-head{width:min(62vw,44vh,480px)}}
+/* ---------- Nawigacja (zakładki) ---------- */
+.tabs{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:6px;padding:16px 14px;background:var(--rail-bg);border-right:1px solid var(--border);overflow:auto}
+.tab{display:flex;align-items:center;gap:12px;width:100%;height:44px;flex:0 0 auto;padding:0 14px;border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;color:var(--text);font-size:13.5px;font-weight:600;text-align:left;transition:background .15s,color .15s,border-color .15s}
+.tab span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab .icon{width:18px;height:18px;opacity:.8}
+.tab:hover{background:var(--hover)}
+.tab.active{background:var(--accent);border-color:var(--accent-line);color:var(--accent-text)}
+.tab.active .icon{opacity:1}
+#settingsTab{margin-top:auto}
 
-/* Dark layout refinements */
-body[data-theme="dark"] *{font-family:Montserrat,Arial,sans-serif!important}
-body[data-theme="dark"] .image-main .sidebar{grid-template-columns:minmax(0,1fr) minmax(220px,300px);grid-template-rows:auto auto auto auto;gap:8px 18px;padding:14px clamp(16px,4vw,56px)}
-body[data-theme="dark"] .image-main #promptForm{grid-column:1;grid-row:1/5;display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
-body[data-theme="dark"] .image-main #promptForm .field{flex:1;display:grid;grid-template-rows:auto minmax(62px,1fr);min-height:0}
-body[data-theme="dark"] .image-main #prompt{min-height:62px;max-height:108px;resize:vertical}
-body[data-theme="dark"] .image-main .generation-model-row{display:grid;grid-template-columns:minmax(0,1fr) 160px;align-items:end;gap:10px;margin:0}
-body[data-theme="dark"] .image-main .training-open{grid-column:2;grid-row:1;width:100%;margin:0}
-body[data-theme="dark"] .image-main #status{grid-column:2;grid-row:2;min-height:18px}
-body[data-theme="dark"] .image-main #progressInfo{grid-column:2;grid-row:3}
-body[data-theme="dark"] .image-main #progressWrap{grid-column:2;grid-row:4}
-body[data-theme="dark"] .audio-main,body[data-theme="dark"] .music-main,body[data-theme="dark"] .code-main{grid-column:1/-1;grid-row:3;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:calc(100dvh - 110px);padding:0 0 14px;gap:0}
-body[data-theme="dark"] .audio-main .output,body[data-theme="dark"] .music-main .output,body[data-theme="dark"] .code-main .output{grid-column:1;grid-row:1;min-height:0;border:0;border-radius:0;background:transparent;padding:16px}
-body[data-theme="dark"] .audio-main .sidebar,body[data-theme="dark"] .music-main .sidebar,body[data-theme="dark"] .code-main .sidebar{grid-column:1;grid-row:2;min-height:170px;margin:0 clamp(12px,2vw,24px);padding:14px clamp(16px,4vw,56px);display:flex;flex-direction:column;gap:9px;background:#10141b;border:1px solid #252c37;border-radius:16px}
-body[data-theme="dark"] .audio-main .status,body[data-theme="dark"] .music-main .status,body[data-theme="dark"] .code-main .status{order:5}
-body[data-theme="dark"] .audio-main .progress-info,body[data-theme="dark"] .music-main .music-progress-wrap,body[data-theme="dark"] .code-main .progress-info,body[data-theme="dark"] .audio-main .progress-wrap,body[data-theme="dark"] .music-main .progress-wrap,body[data-theme="dark"] .code-main .progress-wrap{order:6}
-body[data-theme="dark"] .audio-main #synthesize,body[data-theme="dark"] .music-main #generateMusic,body[data-theme="dark"] .code-main #generateHtml{order:10;align-self:flex-end;min-width:190px;margin-top:auto}
-body[data-theme="dark"] .audio-main .upload-control,body[data-theme="dark"] .code-main .upload-control{max-width:100%}
-body[data-theme="dark"] .theme-announcement{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));min-height:58px;padding:14px 22px;border:1px solid #d5ad16;border-radius:12px;background:#f4c51e;color:#29210b;font-size:16px;font-weight:700;line-height:1.35;box-shadow:0 8px 28px #0005;cursor:pointer}
-body[data-theme="dark"] .theme-announcement:hover{background:#ffda4b}
-.theme-announcement{border:1px solid #d5ad16;border-radius:12px;background:#f4c51e;color:#29210b;font-size:16px;font-weight:700;cursor:pointer}
-.home-main{position:relative;padding-bottom:90px}
-@media(max-width:720px){body[data-theme="dark"] .image-main .sidebar{grid-template-columns:minmax(0,1fr) 145px;padding:10px;gap:8px;margin:0 8px}body[data-theme="dark"] .image-main .generation-model-row{grid-template-columns:minmax(0,1fr) 130px}body[data-theme="dark"] .image-main #promptForm{grid-column:1;grid-row:1/5}body[data-theme="dark"] .audio-main,body[data-theme="dark"] .music-main,body[data-theme="dark"] .code-main{grid-template-rows:minmax(0,1fr) auto;padding-bottom:10px}body[data-theme="dark"] .audio-main .sidebar,body[data-theme="dark"] .music-main .sidebar,body[data-theme="dark"] .code-main .sidebar{min-height:170px;margin:0 8px;padding:10px}body[data-theme="dark"] .audio-main #synthesize,body[data-theme="dark"] .music-main #generateMusic,body[data-theme="dark"] .code-main #generateHtml{min-width:150px}body[data-theme="dark"] .theme-announcement{bottom:12px;font-size:15px}}
-/* Higher contrast for Dark dialogs and more compact synth controls */
-body[data-theme="dark"] .training-modal,body[data-theme="dark"] .rating-dialog{background:#121720;color:#edf1f7;border:1px solid #303a49;box-shadow:0 24px 80px #000b}
-body[data-theme="dark"] .training-modal>p,body[data-theme="dark"] .rating-intro{color:#b6c0cf;line-height:1.55}
-body[data-theme="dark"] .training-modal .training-subject-warning{margin:14px 0;padding:14px 16px;border:1px solid #80662b;border-left:4px solid #e6bd4b;border-radius:10px;background:#302817;color:#f5dfa4;font-size:13px;font-weight:700;line-height:1.45;text-align:left}
-body[data-theme="dark"] .training-modal .media-drop{min-height:86px;padding:16px;border:1px dashed #465366;border-radius:11px;background:#19212c;color:#eef2f8}
-body[data-theme="dark"] .training-modal .media-drop:hover{background:#202b39;border-color:#7889a1}
-body[data-theme="dark"] .training-modal .media-drop small,body[data-theme="dark"] #trainingDescriptionCount{color:#aeb8c7}
-body[data-theme="dark"] .training-modal textarea{min-height:100px;border:1px solid #364253;border-radius:10px;background:#0d1219;color:#eef2f8}
-body[data-theme="dark"] .training-modal .training-warning{padding:12px 14px;border:1px solid #695622;border-left:4px solid #d5ad38;border-radius:8px;background:#292314;color:#e4d29a;line-height:1.5}
-body[data-theme="dark"] .training-modal .training-consent{color:#d8dee8}
-body[data-theme="dark"] .training-modal .training-submit{background:#e8edf5!important;color:#141820!important;border:0!important;border-radius:10px;font-weight:700}
-body[data-theme="dark"] .training-modal .training-status{color:#c2ccda;font-size:12px}
-body[data-theme="dark"] .rating-dialog .rating-actions button{border-radius:9px}
-body[data-theme="dark"] .audio-main .sidebar{min-height:135px}
-body[data-theme="dark"] .audio-main #audioDrop{min-height:72px;max-height:88px;padding:12px}
-body[data-theme="dark"] .audio-main #synthesize{margin-top:4px;align-self:flex-end}
-body[data-theme="dark"] .code-main #generateHtml{align-self:flex-start;margin-top:8px}
-/* Keep the image prompt dock fixed to the viewport; other tools use regular panels. */
-body[data-theme="dark"] .app{height:100dvh;min-height:0;overflow:hidden}
-body[data-theme="dark"] .image-main{height:calc(100dvh - 110px);max-height:calc(100dvh - 110px);min-height:0;overflow:hidden}
-body[data-theme="dark"] .image-main #prompt{height:78px;min-height:78px;max-height:78px;resize:none;overflow:auto}
-body[data-theme="dark"] .main:not(.image-main){height:calc(100dvh - 110px);max-height:calc(100dvh - 110px);min-height:0;grid-template-columns:minmax(260px,340px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;padding:18px clamp(16px,3vw,40px);gap:16px}
-body[data-theme="dark"] .main:not(.image-main)>.sidebar{grid-column:1;grid-row:1;min-height:0;max-height:none;margin:0;overflow:auto}
-body[data-theme="dark"] .main:not(.image-main)>.output{grid-column:2;grid-row:1;min-height:0;max-height:none;overflow:auto}
-body[data-theme="dark"] .code-main .code-sidebar{align-self:stretch}
-body[data-theme="dark"] .code-main #htmlPrompt{min-height:120px;max-height:220px;resize:vertical}
-body[data-theme="dark"] .html-progress{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 10px;margin-top:8px;font-size:11px;color:#aab3c2}
-.html-progress-track{grid-column:1/-1;height:7px;border:1px solid var(--line);border-radius:8px;background:#e8e5dc;overflow:hidden}.html-progress-track>div{height:100%;width:0;background:#846500;transition:width .2s ease}
-body[data-theme="dark"] .html-progress-track{grid-column:1/-1;height:7px;border:1px solid #3a4351;border-radius:8px;background:#252c37;overflow:hidden}
-body[data-theme="dark"] .html-progress-track>div{height:100%;width:0;background:#e8edf5;transition:width .2s ease}
-.html-progress[hidden]{display:none!important}
-.ai-generated-component{max-width:900px;margin:32px auto;padding:clamp(18px,3vw,34px);border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 8%,var(--paper));border-radius:14px}.ai-generated-component h2{margin:8px 0 16px}.ai-generated-content{min-width:0;overflow:auto}.mini-interaction{max-width:760px;margin:34px auto;padding:clamp(20px,4vw,40px);border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 10%,var(--paper));text-align:center}
-.mini-interaction h2{margin:8px 0 12px;font-size:clamp(1.7rem,4vw,3rem)}
-.counter-value{display:block;margin:18px;font-size:clamp(4rem,12vw,8rem);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-.counter-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
-.counter-controls button,.game-controls button{border:0;background:var(--ink);color:var(--paper);padding:12px 20px;font-weight:750;cursor:pointer}
-.platformer-shell{max-width:820px;margin:32px auto;padding:16px;border:1px solid var(--line);background:#12131c;color:#fff}
-.platformer-shell canvas{display:block;width:100%;height:auto;background:linear-gradient(#70c5ff 0 68%,#90d45c 68% 100%);image-rendering:pixelated}
-.game-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 2px}
-.game-controls span{font-size:.85rem}
-@media(max-width:720px){body[data-theme="dark"] .app{grid-template-rows:54px auto 1fr}body[data-theme="dark"] .main:not(.image-main){height:calc(100dvh - 102px);max-height:calc(100dvh - 102px);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);overflow:auto;padding:10px;gap:10px}body[data-theme="dark"] .main:not(.image-main)>.sidebar{grid-column:1;grid-row:1;min-height:0}body[data-theme="dark"] .main:not(.image-main)>.output{grid-column:1;grid-row:2;min-height:240px}}
-/* Keep the Synth controls flush to the panel and safely wrap uploaded names. */
-body[data-theme="dark"] .audio-main .audio-sidebar{align-items:stretch;padding:12px clamp(12px,3vw,22px)}
-body[data-theme="dark"] .audio-main .audio-sidebar>.heading,body[data-theme="dark"] .audio-main .audio-sidebar>.field>span{align-self:flex-start;text-align:left}
-body[data-theme="dark"] .audio-main .audio-sidebar>.field,body[data-theme="dark"] .audio-main .audio-sidebar>.status,body[data-theme="dark"] .audio-main .audio-sidebar>.progress-info,body[data-theme="dark"] .audio-main .audio-sidebar>.progress-wrap{width:100%;max-width:100%;min-width:0;align-self:stretch}
-body[data-theme="dark"] .audio-main #audioDrop{width:100%;height:auto;min-height:76px;max-height:none;box-sizing:border-box}
-body[data-theme="dark"] .audio-main #audioDrop small{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
-body[data-theme="dark"] .audio-main #audioFileList{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body[data-theme="dark"] .audio-main #synthesize{width:100%;min-width:0;align-self:stretch;margin-top:4px}
-/* Dark desktop: fixed left navigation rail; non-image tools keep controls on the right. */
-@media (min-width:721px){
- body[data-theme="dark"] .app{height:100dvh;min-height:100dvh;grid-template-columns:208px minmax(0,1fr);grid-template-rows:58px minmax(0,1fr);overflow:hidden}
- body[data-theme="dark"] .top{grid-column:1/-1;grid-row:1}
- body[data-theme="dark"] .tabs{grid-column:1;grid-row:2;width:100%;height:auto;min-height:0;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:18px 12px;gap:8px;border-right:1px solid #262b35;border-bottom:0}
- body[data-theme="dark"] .tab{width:100%;justify-content:flex-start;text-align:left;white-space:nowrap}
- body[data-theme="dark"] .home-main{grid-column:2;grid-row:2;width:100%;height:100%;min-height:0;margin:0;overflow:auto}
- body[data-theme="dark"] .main{grid-column:2;grid-row:2;width:100%;height:100%;min-height:0;margin:0;padding:18px;overflow:auto;grid-template-columns:minmax(0,1fr) minmax(270px,340px);grid-template-rows:minmax(0,1fr)}
- body[data-theme="dark"] .main:not(.image-main) .output{grid-column:1;grid-row:1;min-width:0;min-height:0}
- body[data-theme="dark"] .main:not(.image-main) .sidebar{grid-column:2;grid-row:1;min-width:0;min-height:0;overflow:auto}
- /* Preserve Image Generator's existing inner layout; only place the tool beside the navigation. */
- body[data-theme="dark"] .image-main{grid-column:2;grid-row:2;height:100%;min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:0 0 14px;gap:0}
+/* ---------- Panele ---------- */
+.home-main,.main{grid-column:2;grid-row:2;min-width:0;min-height:0}
+.main{display:grid;grid-template-columns:minmax(320px,360px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:20px;padding:24px;overflow:hidden}
+
+.home-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;text-align:center;overflow:auto}
+.home-logo{display:block;width:min(560px,80%);height:auto;object-fit:contain;padding:28px 40px;border-radius:28px;background:var(--top-bg);box-shadow:var(--shadow)}
+.home-main h1{margin-top:12px;font-size:clamp(26px,3vw,38px);line-height:1.15}
+.home-main p{color:var(--muted);font-size:14px}
+
+/* ---------- Karta (wspólna dla ustawień i wyniku) ---------- */
+.sidebar,.output{display:flex;flex-direction:column;min-width:0;min-height:0;padding:0;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+
+.card-head,.output-head{flex:0 0 var(--head-h);height:var(--head-h);border-bottom:1px solid var(--border)}
+/* Tytuły stoją zawsze na tej samej wysokości — w każdej zakładce i po obu stronach */
+.card-head{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:20px 22px 0}
+.heading{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.subheading{font-size:12.5px;line-height:1.4;color:var(--muted)}
+
+.card-form{display:flex;flex-direction:column;flex:1;min-height:0}
+.card-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;padding:20px 22px;overflow:auto}
+.card-foot{flex:0 0 auto;display:grid;gap:10px;padding:16px 22px 20px;border-top:1px solid var(--border);background:var(--surface-2)}
+
+/* ---------- Pola formularza ---------- */
+.field{display:grid;gap:8px;min-width:0}
+.field.grow{flex:1;grid-template-rows:auto minmax(0,1fr);min-height:150px}
+.label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.hint{font-size:12px;line-height:1.5;color:var(--muted)}
+
+textarea,select{width:100%;padding:11px 13px;border:1px solid var(--field-border);border-radius:var(--radius-sm);background:var(--input);color:var(--text);line-height:1.5;outline:none;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:120px;resize:vertical}
+.field.grow textarea{height:100%;min-height:0;resize:none}
+select{height:44px;padding:0 38px 0 13px;appearance:none;-webkit-appearance:none;background-image:var(--arrow);background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}
+select option{background:var(--surface);color:var(--text)}
+textarea:focus,select:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--ring)}
+
+/* Strefa wgrywania plików — identyczna w każdej zakładce */
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.upload-control{display:grid;gap:8px;min-width:0}
+.media-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:116px;padding:16px;border:1.5px dashed var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--text);text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.media-drop:hover,.media-drop.dragover{border-color:var(--focus);background:var(--hover)}
+input[type=file]:focus-visible+.media-drop{outline:2px solid var(--focus);outline-offset:2px}
+.media-drop b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.media-drop small{max-width:100%;font-size:11.5px;color:var(--muted)}
+.upload-icon{display:grid;place-items:center;width:34px;height:34px;margin-bottom:4px;border-radius:50%;background:var(--accent);color:var(--accent-text);font-size:20px;font-weight:700;line-height:1}
+.file-list{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--muted)}
+
+/* ---------- Przyciski ---------- */
+.generate{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;height:46px;padding:0 18px;border:1px solid var(--accent-line);border-radius:var(--radius-sm);background:var(--accent);color:var(--accent-text);font-size:14px;font-weight:700;white-space:nowrap;transition:background .15s,transform .05s}
+.generate:hover:not(:disabled){background:var(--accent-hover)}
+.generate:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.download,.training-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border:1px solid var(--field-border);border-radius:9px;background:var(--surface-2);color:var(--text);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .15s,background .15s}
+.download:hover:not(:disabled),.training-open:hover{border-color:var(--focus);background:var(--hover)}
+.training-open{width:100%;height:42px;font-size:13px}
+
+/* ---------- Status i postęp (jeden wygląd dla wszystkich zakładek) ---------- */
+.status{min-height:18px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.status.error{color:var(--danger);font-weight:700}
+.status.success{color:var(--success);font-weight:600}
+
+.progress-info,.music-progress-wrap,.html-progress{font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress-info{display:flex;justify-content:space-between;gap:8px}
+.music-progress-wrap{display:flex;align-items:center;gap:10px}
+.html-progress{display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+.progress-wrap,.music-progress-track,.html-progress-track{height:7px;border-radius:99px;background:var(--track);overflow:hidden}
+.music-progress-track{flex:1}
+.html-progress-track{grid-column:1/-1}
+.progress,.music-progress-track>div,.html-progress-track>div{height:100%;width:0;border-radius:inherit;background:var(--fill);transition:width .18s linear}
+
+/* ---------- Karta wyniku ---------- */
+.output-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 22px 0}
+.output-title{font-size:16px;font-weight:700;line-height:36px}
+.actions{display:flex;align-items:center;gap:8px;height:36px}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 11px;border:1px solid var(--border);border-radius:99px;background:var(--surface-2);color:var(--muted);font-size:11.5px;font-weight:600;white-space:nowrap}
+.chip:empty{display:none}
+
+.output-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px;overflow:auto}
+.stage{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.footer{font-size:11.5px;color:var(--muted);text-align:center}
+
+/* Pusty stan — taki sam pasek przerywany wszędzie */
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.output-body>.empty{flex:1;width:100%;display:grid;place-items:center;border:1.5px dashed var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2)}
+
+/* Podgląd obrazu (JS ustawia szerokość i --image-aspect) */
+.preview{position:relative;display:grid;place-items:center;width:min(560px,100%);max-width:100%;aspect-ratio:var(--image-aspect,1);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);overflow:hidden}
+.preview:has(>.empty:not([hidden])){border:1.5px dashed var(--border-strong)}
+.preview canvas,.edit-preview canvas{display:block;background:repeating-conic-gradient(var(--check-a) 0 25%,var(--check-b) 0 50%) 0 0/20px 20px}
+.preview canvas{width:100%;height:100%;object-fit:contain}
+
+.feedback{display:grid;gap:8px;justify-items:center;width:min(420px,100%)}
+.rate-result{width:100%;height:46px;border:1px solid var(--accent-line);border-radius:var(--radius-sm);background:var(--accent);color:var(--accent-text);font-weight:800;letter-spacing:.06em;transition:background .15s}
+.rate-result:hover:not(:disabled){background:var(--accent-hover)}
+.feedback-note{min-height:16px;font-size:12px;color:var(--muted);text-align:center}
+
+/* Edytor obrazów */
+.edit-preview{flex:1;width:100%;min-height:0;display:grid;place-items:center;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);overflow:auto}
+.edit-preview:has(>.empty:not([hidden])){border:1.5px dashed var(--border-strong)}
+.edit-preview canvas{max-width:100%;max-height:100%;object-fit:contain}
+
+/* Wideo i muzyka — pusty stan znika, gdy pojawi się wynik */
+.audio-card{display:grid;place-items:center;width:100%}
+.audio-card:not(:has(video:not([hidden]))){display:none}
+.audio-card video{display:block;width:min(100%,calc(100dvh - 290px));min-width:240px;aspect-ratio:1/1;object-fit:contain;border-radius:var(--radius-sm);background:var(--surface-2)}
+.output-body:has(video:not([hidden]))>.empty,
+.output-body:has(audio:not([hidden]))>.empty{display:none}
+.music-player{width:100%;padding:18px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2)}
+.music-player:not(:has(audio:not([hidden]))){display:none}
+.music-player audio{display:block;width:100%}
+
+/* ---------- Pole kodu HTML (dodatek tylko dla tej zakładki) ---------- */
+.code-shell{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--code-bg);overflow:hidden;transition:border-color .15s}
+.code-shell:focus-within{border-color:var(--focus)}
+.code-bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;height:38px;padding:0 14px;border-bottom:1px solid var(--border);background:var(--code-bar)}
+.code-dots{display:flex;gap:6px}
+.code-dots i{display:block;width:10px;height:10px;border-radius:50%;background:var(--border-strong)}
+.code-file{font:600 12px var(--mono);color:var(--muted)}
+.code-shell textarea{flex:1;min-height:0;height:auto;padding:16px 18px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--code-fg);font:12.5px/1.65 var(--mono);white-space:pre;tab-size:2;resize:none;overflow:auto}
+.code-shell textarea:focus{box-shadow:none}
+
+/* ---------- Ustawienia ---------- */
+.info-list{display:grid;margin:0}
+.info-list>div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
+.info-list>div:first-child{padding-top:0}
+.info-list>div:last-child{border-bottom:0}
+.info-list dt{color:var(--muted);font-size:13px}
+.info-list dd{margin:0;font-weight:700;font-size:13px;text-align:right}
+.settings-output .output-body{align-items:stretch;justify-content:flex-start}
+
+/* ---------- Okna dialogowe ---------- */
+dialog{padding:0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);box-shadow:0 30px 90px rgba(0,0,0,.45)}
+dialog::backdrop{background:var(--backdrop);backdrop-filter:blur(3px)}
+.training-modal,.rating-dialog{width:min(520px,calc(100vw - 48px));padding:24px}
+.training-modal{max-height:90vh;overflow:auto}
+.training-modal-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:6px}
+.training-modal h2,.rating-dialog h2{font-size:20px;line-height:1.2}
+.training-modal>p{margin:10px 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.training-close{width:34px;height:34px;border:1px solid var(--field-border);border-radius:50%;background:var(--surface-2);font-size:20px;line-height:1}
+.training-close:hover{border-color:var(--focus);background:var(--hover)}
+.training-modal .field{margin:16px 0}
+.training-modal textarea{min-height:100px}
+#trainingDescriptionCount{font-size:11.5px;color:var(--muted)}
+.training-modal .training-warning,.training-modal .training-subject-warning{margin:14px 0;padding:12px 14px;border:1px solid var(--warn-border);border-left-width:4px;border-radius:10px;background:var(--warn-bg);color:var(--warn-text);font-size:12.5px;line-height:1.5}
+.training-modal .training-subject-warning{font-weight:700}
+.training-consent{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;line-height:1.45;cursor:pointer}
+.training-consent input{margin-top:2px;accent-color:var(--fill)}
+.training-submit{margin-top:14px}
+.training-status{margin-top:10px;font-size:12px;color:var(--muted)}
+
+.rating-intro{margin:6px 0 14px;font-size:13px;color:var(--muted)}
+.rating-category{padding:14px 0;border-top:1px solid var(--border)}
+.rating-category label{display:block;margin-bottom:10px;font-size:14px;font-weight:700}
+.stars{display:flex;gap:8px}
+.star{width:44px;height:44px;border:1px solid var(--field-border);border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:22px;line-height:1;transition:background .15s,color .15s,border-color .15s}
+.star[aria-pressed=true],.star:hover{border-color:var(--accent-line);background:var(--accent);color:var(--accent-text)}
+.rating-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.rating-actions button{height:42px;padding:0 20px;border-radius:10px;font-size:14px;font-weight:700}
+.rating-cancel{border:1px solid var(--field-border);background:var(--surface-2);color:var(--text)}
+.rating-cancel:hover{border-color:var(--focus);background:var(--hover)}
+.rating-save{border:1px solid var(--accent-line);background:var(--accent);color:var(--accent-text)}
+
+/* ---------- Awaryjnie: wąskie okna (aplikacja jest projektowana pod komputer) ---------- */
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}
+  .tabs{grid-column:1;grid-row:2;flex-direction:row;padding:10px;border-right:0;border-bottom:1px solid var(--border)}
+  .tab{width:auto}
+  #settingsTab{margin-top:0}
+  .home-main,.main{grid-column:1;grid-row:3}
+  .main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;overflow:visible;padding:14px}
+  .sidebar,.output{min-height:380px}
 }
-@media(max-width:720px){
- body[data-theme="dark"] .app{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:54px auto 1fr;overflow:visible}
- body[data-theme="dark"] .top{grid-column:1;grid-row:1}
- body[data-theme="dark"] .tabs{grid-column:1;grid-row:2;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid #262b35}
- body[data-theme="dark"] .main,body[data-theme="dark"] .home-main{grid-column:1;grid-row:3}
-}
-
-@media(min-width:721px){body[data-theme="dark"] .main:not(.image-main){grid-template-columns:minmax(0,1fr) 320px!important}body[data-theme="dark"] .main:not(.image-main)>.sidebar{width:100%;max-width:320px;justify-self:end;box-sizing:border-box}body[data-theme="dark"] .edit-main{grid-template-columns:minmax(0,1fr) 320px!important}body[data-theme="dark"] .edit-output{grid-column:1;grid-row:1;display:flex;flex-direction:column;min-width:0}body[data-theme="dark"] .edit-sidebar{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;padding:16px;gap:12px}.edit-preview{flex:1;min-height:0;display:grid;place-items:center;overflow:auto;background:#0b0d12;border-radius:12px}.edit-preview canvas{max-width:100%;max-height:100%;object-fit:contain}.edit-sidebar input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.edit-upload{width:100%;min-height:84px;box-sizing:border-box}.edit-status{font-size:12px;color:var(--muted)}.edit-dock{margin-top:auto;display:grid;gap:8px}.edit-dock textarea{width:100%;min-height:90px;max-height:160px;resize:vertical}.edit-dock .generate{width:100%;min-height:44px}}
-@media(max-width:720px){body[data-theme="dark"] .edit-main{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr) auto}body[data-theme="dark"] .edit-output{grid-column:1;grid-row:1}body[data-theme="dark"] .edit-sidebar{grid-column:1;grid-row:2}}
 </style>
 </head>
-<body>
+<body data-theme="dark">
+<script>try{if(localStorage.getItem('madraToolsUi')==='classic')document.body.dataset.theme='classic'}catch{}</script>
 
 <dialog class="rating-dialog" id="ratingDialog"><h2>Rate result</h2><p class="rating-intro">Choose 1–5 stars for each part, then save your rating.</p><div class="rating-category" data-rating-category="background"><label>Background</label><div class="stars" role="group" aria-label="Background rating"></div></div><div class="rating-category" data-rating-category="main"><label>Main object/character</label><div class="stars" role="group" aria-label="Main object or character rating"></div></div><div class="rating-category" data-rating-category="removal"><label>Background removal</label><div class="stars" role="group" aria-label="Background removal rating"></div></div><div class="rating-actions"><button class="rating-cancel" id="cancelRating" type="button">Cancel</button><button class="rating-save" id="saveRating" type="button" disabled>Save</button></div></dialog>
 <div class="app">
   <header class="top">
     <img class="brand-logo" data-madra-logo alt="MądraTools">
-
   </header>
-  <nav class="tabs" role="tablist" aria-label="Tools"><button class="tab active" role="tab" aria-selected="true" aria-controls="homePanel" id="homeTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Home Page</button><button class="tab" role="tab" aria-selected="false" aria-controls="imagePanel" id="imageTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Image Generator</button><button class="tab" role="tab" aria-selected="false" aria-controls="editPanel" id="editTab">✎ Image Editor</button><button class="tab" role="tab" aria-selected="false" aria-controls="audioPanel" id="audioTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Mądra Jedynus Synth</button><button class="tab" role="tab" aria-selected="false" aria-controls="musicPanel" id="musicTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Music Generator</button><button class="tab" role="tab" aria-selected="false" aria-controls="codePanel" id="codeTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></svg>HTML Code</button><button class="tab" role="tab" aria-selected="false" aria-controls="settingsPanel" id="settingsTab">⚙ Settings</button></nav>
-  <main class="home-main" id="homePanel" role="tabpanel" aria-labelledby="homeTab"><img class="home-logo" data-madra-logo alt="MądraTools logo"><h1>Welcome to MądraTools!</h1><p>Current MądraTools version: 1.1.0</p></main>
+
+  <nav class="tabs" role="tablist" aria-label="Tools">
+    <button class="tab active" role="tab" aria-selected="true" aria-controls="homePanel" id="homeTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span>Home Page</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="imagePanel" id="imageTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Image Generator</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="editPanel" id="editTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Image Editor</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="audioPanel" id="audioTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>Mądra Jedynus Synth</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="musicPanel" id="musicTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Music Generator</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="codePanel" id="codeTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></svg><span>HTML Code</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="settingsPanel" id="settingsTab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Settings</span></button>
+  </nav>
+
+  <!-- ============ HOME ============ -->
+  <main class="home-main" id="homePanel" role="tabpanel" aria-labelledby="homeTab">
+    <img class="home-logo" data-madra-logo alt="MądraTools logo">
+    <h1>Welcome to MądraTools!</h1>
+  </main>
+
+  <!-- ============ IMAGE GENERATOR ============ -->
   <main class="main image-main" id="imagePanel" role="tabpanel" aria-labelledby="imageTab" hidden>
     <section class="sidebar">
-      <h1 class="heading">Create an image</h1>
-      <p class="subheading">Describe what you want to see.</p>
-      <button class="training-open" id="openTrainingModal" type="button">Teach with example</button>
-      <form id="promptForm">
-        <div class="field">
-          <label for="prompt">Prompt</label>
-          <textarea id="prompt" required maxlength="1200" placeholder="e.g. a fluffy ginger cat in a green garden…"></textarea>
+      <div class="card-head">
+        <h1 class="heading">Create an image</h1>
+        <p class="subheading">Describe what you want to see.</p>
+      </div>
+      <form class="card-form" id="promptForm">
+        <div class="card-body">
+          <div class="field grow">
+            <label class="label" for="prompt">Prompt</label>
+            <textarea id="prompt" required maxlength="1200" placeholder="e.g. a fluffy ginger cat in a green garden…"></textarea>
+          </div>
+          <div class="field">
+            <label class="label" for="imageModel">Model</label>
+            <select id="imageModel" aria-label="Image generator model"><option value="1.1" selected>MądraTools Image Generator 1.1</option><option value="1.0">MądraTools Image Generator 1.0</option></select>
+          </div>
+          <button class="training-open" id="openTrainingModal" type="button">Teach with example</button>
         </div>
-        <div class="generation-model-row">
-          <label class="generation-model-select" for="imageModel"><span>Model</span><select id="imageModel" aria-label="Image generator model"><option value="1.1" selected>MądraTools Image Generator 1.1</option><option value="1.0">MądraTools Image Generator 1.0</option></select></label>
+        <div class="card-foot">
+          <div class="status" id="status" role="status" aria-live="polite">Waiting for prompt</div>
+          <div class="progress-info" id="progressInfo"><span id="progressPercent">0%</span><span id="generationTime" title="Elapsed generation time">0s</span></div>
+          <div class="progress-wrap" id="progressWrap"><div class="progress" id="progress"></div></div>
           <button class="generate" id="generate" type="submit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span></button>
         </div>
       </form>
-            <div class="status" id="status" role="status" aria-live="polite">Waiting for prompt</div>
-      <div class="progress-info" id="progressInfo"><span id="progressPercent">0%</span><span id="generationTime" title="Elapsed generation time">0s</span></div><div class="progress-wrap" id="progressWrap"><div class="progress" id="progress"></div></div>
     </section>
     <section class="output" aria-label="Result">
-      <div class="output-head"><span>Result</span><div class="actions"><button class="download" id="copyImage" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy</button><button class="download" id="download" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download PNG</button></div></div>
-      <div class="preview" id="preview">
-        <div class="empty" id="empty">Your image will appear here.</div>
-        <canvas id="finalCanvas" width="300" height="300" hidden></canvas>
+      <div class="output-head">
+        <span class="output-title">Result</span>
+        <div class="actions">
+          <button class="download" id="copyImage" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy</button>
+          <button class="download" id="download" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download PNG</button>
+        </div>
       </div>
-      <div class="feedback" id="feedback" hidden><button class="rate-result" id="openRating" type="button">RATE RESULT</button><span class="feedback-note" id="feedbackNote" aria-live="polite"></span></div>
+      <div class="output-body">
+        <div class="stage">
+          <div class="preview" id="preview">
+            <div class="empty" id="empty">Your image will appear here.</div>
+            <canvas id="finalCanvas" width="300" height="300" hidden></canvas>
+          </div>
+          <div class="feedback" id="feedback" hidden><button class="rate-result" id="openRating" type="button">RATE RESULT</button><span class="feedback-note" id="feedbackNote" aria-live="polite"></span></div>
+        </div>
+        <p class="footer">Source photos: Wikimedia Commons. Check image attribution in the downloaded result.</p>
+      </div>
     </section>
-    <p class="footer">Source photos: Wikimedia Commons. Check image attribution in the downloaded result.</p>
-  </main><dialog class="training-modal" id="trainingModal"><div class="training-modal-head"><h2>Teach with an example</h2><button class="training-close" id="closeTrainingModal" type="button" aria-label="Close">×</button></div><p>Upload a reference image and write an exact description with at least 30 characters. Matching prompts may use the uploaded image as the subject, and it is used automatically if Wikimedia has no suitable match.</p><p class="training-subject-warning">IMPORTANT: For a clean cutout, upload an image where the subject clearly stands out from the background. Avoid matching or blended colors.</p><div class="field upload-control"><input id="trainingImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label class="media-drop" id="trainingDrop" for="trainingImage"><span class="upload-icon">＋</span><b id="trainingFileName">Choose a reference image</b><small>Maximum 8 MB</small></label></div><div class="field"><label for="trainingDescription">Exact image description</label><textarea id="trainingDescription" minlength="30" maxlength="600" placeholder="Describe the subject, colors, setting, lighting and composition in detail…"></textarea><small id="trainingDescriptionCount">0 / 30 characters minimum</small></div><p class="training-warning">Public storage: the image and description are saved in this Supabase project and can be accessed by anyone. Examples remain until manually deleted. Do not upload private images.</p><label class="training-consent"><input id="trainingConsent" type="checkbox"> I understand this example will be publicly accessible.</label><button class="generate training-submit" id="trainExample" type="button" disabled>Save Example</button><div class="training-status" id="trainingStatus" role="status" aria-live="polite">Loading saved examples…</div></dialog><main class="main edit-main" id="editPanel" role="tabpanel" aria-labelledby="editTab" hidden><section class="output edit-output"><div class="output-head"><span>Edited image</span><button class="download" id="editDownload" type="button" hidden>Download PNG</button></div><div class="edit-preview"><canvas id="editCanvas" hidden></canvas><div class="empty" id="editEmpty">Upload an image to start editing.</div></div></section><section class="sidebar edit-sidebar"><h1 class="heading">Image Editor</h1><label class="media-drop edit-upload" for="editFile"><span class="upload-icon">＋</span><b id="editFilename">Choose an image</b><small>PNG, JPG or WebP</small></label><input id="editFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="edit-status" id="editStatus">Waiting for image</div><div class="edit-dock"><textarea id="editPrompt" maxlength="1000" placeholder="Describe your edit: remove an object, recolor it, add an object, or add text…"></textarea><button class="generate" id="applyEdit" type="button" disabled>Apply edit</button></div></section></main>
-<main class="main settings-main" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden><section class="sidebar settings-card"><h1 class="heading">Settings</h1><p class="subheading">Choose how MądraTools looks.</p><div class="field"><label for="uiTheme">Theme</label><select id="uiTheme"><option value="dark">Dark</option><option value="classic">Classic</option></select></div></section></main>
-<main class="main audio-main" id="audioPanel" role="tabpanel" aria-labelledby="audioTab" hidden><section class="sidebar audio-sidebar"><h1 class="heading">Mądra Jedynus</h1><div class="field upload-control"><span>Audio or video file</span><input id="audioFile" type="file" accept="audio/*,video/*,.mp4,.webm,.mov,.m4v"><label class="media-drop" id="audioDrop" for="audioFile"><span class="upload-icon">＋</span><b>Drop audio or video here or browse</b><small>Video audio is extracted directly or at up to 4× speed</small></label><small id="audioFileList">No file selected</small></div><button class="generate" id="synthesize" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Create square video</span></button><div class="status" id="audioStatus" role="status" aria-live="polite">Ready</div><div class="progress-info" id="audioProgressInfo" hidden><span id="audioProgressPercent">0%</span></div><div class="progress-wrap" id="audioProgressWrap" hidden><div class="progress" id="audioProgress"></div></div></section><section class="output audio-output"><div class="audio-card"><video id="resultVideo" controls playsinline hidden></video><div class="download-row"><a class="download" id="videoDownload" hidden download="madra-jedynus-cover.webm">Download video</a></div></div></section></main>
-<main class="main music-main" id="musicPanel" role="tabpanel" aria-labelledby="musicTab" hidden><section class="sidebar music-sidebar"><h1 class="heading">Music Generator</h1><p class="subheading">Generate a song with a new sound and arrangement each time.</p><div class="field"><label for="musicLength">Length</label><select id="musicLength" class="music-select"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="90">1 minute 30 seconds</option><option value="120">2 minutes</option></select></div><div class="field"><label for="musicSpeed">Speed</label><select id="musicSpeed" class="music-select"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select></div><div class="field"><label for="musicMood">Mood</label><select id="musicMood" class="music-select"><option value="happy">Happy</option><option value="neutral" selected>Neutral</option><option value="sad">Sad</option></select></div><button class="generate music-generate" id="generateMusic" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span></button><div class="music-progress-wrap" id="musicProgressWrap" hidden><div class="music-progress-track"><div id="musicProgressBar"></div></div><span id="musicProgressText">0%</span></div><div class="status" id="musicStatus" role="status" aria-live="polite">Ready.</div></section><section class="output music-output" aria-label="Generated music"><div class="output-head"><span id="musicSongInfo">Your song will appear here</span></div><div class="music-player"><audio id="musicResult" controls hidden></audio><a class="download" id="musicDownload" hidden download="madra-tools-song.wav">Download WAV</a></div></section></main><main class="main code-main" id="codePanel" role="tabpanel" aria-labelledby="codeTab" hidden><section class="sidebar code-sidebar"><h1 class="heading">HTML Code</h1><p class="subheading">Describe the page, its sections and where photos should go.</p><div class="field"><label for="htmlPrompt">Page description</label><textarea id="htmlPrompt" maxlength="4000" placeholder="“Moss Studio” craft shop in blue. Place photos in the background. Add Shop, Materials and Makers tabs."></textarea></div><div class="field upload-control"><span>Photos and videos</span><input id="htmlImages" type="file" accept="image/*,video/*" multiple><label class="media-drop" id="mediaDrop" for="htmlImages"><span class="upload-icon">＋</span><b>Drop files here or browse</b><small>Choose any number of photos or videos</small></label><small id="mediaFileList">No files selected</small></div><button class="generate" id="generateHtml" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Build HTML</span></button><div class="html-progress" id="htmlProgress" hidden><span id="htmlProgressLabel">Waiting</span><span id="htmlProgressPercent">0%</span><div class="html-progress-track"><div id="htmlProgressBar"></div></div></div><div class="status" id="htmlStatus" role="status" aria-live="polite">Gemini AI via Supabase · local fallback.</div></section><section class="output code-output" aria-label="Generated HTML"><div class="output-head"><span>Generated code</span><div class="code-actions"><button class="download" id="openHtml" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Open</button></div></div><textarea id="htmlCode" spellcheck="false" readonly aria-label="HTML output"></textarea></section></main>
+  </main>
+
+  <dialog class="training-modal" id="trainingModal"><div class="training-modal-head"><h2>Teach with an example</h2><button class="training-close" id="closeTrainingModal" type="button" aria-label="Close">×</button></div><p>Upload a reference image and write an exact description with at least 30 characters. Matching prompts may use the uploaded image as the subject, and it is used automatically if Wikimedia has no suitable match.</p><p class="training-subject-warning">IMPORTANT: For a clean cutout, upload an image where the subject clearly stands out from the background. Avoid matching or blended colors.</p><div class="field upload-control"><input id="trainingImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label class="media-drop" id="trainingDrop" for="trainingImage"><span class="upload-icon">＋</span><b id="trainingFileName">Choose a reference image</b><small>Maximum 8 MB</small></label></div><div class="field"><label for="trainingDescription">Exact image description</label><textarea id="trainingDescription" minlength="30" maxlength="600" placeholder="Describe the subject, colors, setting, lighting and composition in detail…"></textarea><small id="trainingDescriptionCount">0 / 30 characters minimum</small></div><p class="training-warning">Public storage: the image and description are saved in this Supabase project and can be accessed by anyone. Examples remain until manually deleted. Do not upload private images.</p><label class="training-consent"><input id="trainingConsent" type="checkbox"> I understand this example will be publicly accessible.</label><button class="generate training-submit" id="trainExample" type="button" disabled>Save Example</button><div class="training-status" id="trainingStatus" role="status" aria-live="polite">Loading saved examples…</div></dialog>
+
+  <!-- ============ IMAGE EDITOR ============ -->
+  <main class="main edit-main" id="editPanel" role="tabpanel" aria-labelledby="editTab" hidden>
+    <section class="sidebar edit-sidebar">
+      <div class="card-head">
+        <h1 class="heading">Image Editor</h1>
+        <p class="subheading">Upload an image and describe the change you want.</p>
+      </div>
+      <div class="card-body">
+        <div class="field upload-control">
+          <span class="label">Image</span>
+          <label class="media-drop edit-upload" for="editFile"><span class="upload-icon">＋</span><b id="editFilename">Choose an image</b><small>PNG, JPG or WebP</small></label>
+          <input id="editFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+        <div class="field grow">
+          <label class="label" for="editPrompt">Edit description</label>
+          <textarea id="editPrompt" maxlength="1000" placeholder="Describe your edit: remove an object, recolor it, add an object, or add text…"></textarea>
+        </div>
+      </div>
+      <div class="card-foot">
+        <div class="status edit-status" id="editStatus">Waiting for image</div>
+        <button class="generate" id="applyEdit" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Apply edit</span></button>
+      </div>
+    </section>
+    <section class="output edit-output">
+      <div class="output-head">
+        <span class="output-title">Edited image</span>
+        <div class="actions">
+          <button class="download" id="editDownload" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download PNG</button>
+        </div>
+      </div>
+      <div class="output-body">
+        <div class="edit-preview"><canvas id="editCanvas" hidden></canvas><div class="empty" id="editEmpty">Upload an image to start editing.</div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ MĄDRA JEDYNUS SYNTH ============ -->
+  <main class="main audio-main" id="audioPanel" role="tabpanel" aria-labelledby="audioTab" hidden>
+    <section class="sidebar audio-sidebar">
+      <div class="card-head">
+        <h1 class="heading">Mądra Jedynus</h1>
+        <p class="subheading">Turn an audio or video file into a square video.</p>
+      </div>
+      <div class="card-body">
+        <div class="field upload-control">
+          <span class="label">Audio or video file</span>
+          <input id="audioFile" type="file" accept="audio/*,video/*,.mp4,.webm,.mov,.m4v">
+          <label class="media-drop" id="audioDrop" for="audioFile"><span class="upload-icon">＋</span><b>Drop audio or video here or browse</b><small>Video audio is extracted directly or at up to 4× speed</small></label>
+          <small class="file-list" id="audioFileList">No file selected</small>
+        </div>
+      </div>
+      <div class="card-foot">
+        <div class="status" id="audioStatus" role="status" aria-live="polite">Ready</div>
+        <div class="progress-info" id="audioProgressInfo" hidden><span id="audioProgressPercent">0%</span></div>
+        <div class="progress-wrap" id="audioProgressWrap" hidden><div class="progress" id="audioProgress"></div></div>
+        <button class="generate" id="synthesize" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Create square video</span></button>
+      </div>
+    </section>
+    <section class="output audio-output">
+      <div class="output-head">
+        <span class="output-title">Square video</span>
+        <div class="actions">
+          <a class="download" id="videoDownload" hidden download="madra-jedynus-cover.webm"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download video</a>
+        </div>
+      </div>
+      <div class="output-body">
+        <div class="empty">Your video will appear here.</div>
+        <div class="audio-card"><video id="resultVideo" controls playsinline hidden></video></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ MUSIC GENERATOR ============ -->
+  <main class="main music-main" id="musicPanel" role="tabpanel" aria-labelledby="musicTab" hidden>
+    <section class="sidebar music-sidebar">
+      <div class="card-head">
+        <h1 class="heading">Music Generator</h1>
+        <p class="subheading">Generate a song with a new sound and arrangement each time.</p>
+      </div>
+      <div class="card-body">
+        <div class="field"><label class="label" for="musicLength">Length</label><select id="musicLength" class="music-select"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="90">1 minute 30 seconds</option><option value="120">2 minutes</option></select></div>
+        <div class="field"><label class="label" for="musicSpeed">Speed</label><select id="musicSpeed" class="music-select"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select></div>
+        <div class="field"><label class="label" for="musicMood">Mood</label><select id="musicMood" class="music-select"><option value="happy">Happy</option><option value="neutral" selected>Neutral</option><option value="sad">Sad</option></select></div>
+      </div>
+      <div class="card-foot">
+        <div class="status" id="musicStatus" role="status" aria-live="polite">Ready.</div>
+        <div class="music-progress-wrap" id="musicProgressWrap" hidden><div class="music-progress-track"><div id="musicProgressBar"></div></div><span id="musicProgressText">0%</span></div>
+        <button class="generate music-generate" id="generateMusic" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span></button>
+      </div>
+    </section>
+    <section class="output music-output" aria-label="Generated music">
+      <div class="output-head">
+        <span class="output-title">Generated song</span>
+        <div class="actions">
+          <span class="chip" id="musicSongInfo"></span>
+          <a class="download" id="musicDownload" hidden download="madra-tools-song.wav"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download WAV</a>
+        </div>
+      </div>
+      <div class="output-body">
+        <div class="empty">Your song will appear here.</div>
+        <div class="music-player"><audio id="musicResult" controls hidden></audio></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ HTML CODE ============ -->
+  <main class="main code-main" id="codePanel" role="tabpanel" aria-labelledby="codeTab" hidden>
+    <section class="sidebar code-sidebar">
+      <div class="card-head">
+        <h1 class="heading">HTML Code</h1>
+        <p class="subheading">Describe the page, its sections and where photos should go.</p>
+      </div>
+      <div class="card-body">
+        <div class="field grow">
+          <label class="label" for="htmlPrompt">Page description</label>
+          <textarea id="htmlPrompt" maxlength="4000" placeholder="“Moss Studio” craft shop in blue. Place photos in the background. Add Shop, Materials and Makers tabs."></textarea>
+        </div>
+        <div class="field upload-control">
+          <span class="label">Photos and videos</span>
+          <input id="htmlImages" type="file" accept="image/*,video/*" multiple>
+          <label class="media-drop" id="mediaDrop" for="htmlImages"><span class="upload-icon">＋</span><b>Drop files here or browse</b><small>Choose any number of photos or videos</small></label>
+          <small class="file-list" id="mediaFileList">No files selected</small>
+        </div>
+      </div>
+      <div class="card-foot">
+        <div class="status" id="htmlStatus" role="status" aria-live="polite">Gemini AI via Supabase · local fallback.</div>
+        <div class="html-progress" id="htmlProgress" hidden><span id="htmlProgressLabel">Waiting</span><span id="htmlProgressPercent">0%</span><div class="html-progress-track"><div id="htmlProgressBar"></div></div></div>
+        <button class="generate" id="generateHtml" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Build HTML</span></button>
+      </div>
+    </section>
+    <section class="output code-output" aria-label="Generated HTML">
+      <div class="output-head">
+        <span class="output-title">Generated code</span>
+        <div class="actions">
+          <span class="chip" id="htmlMeta">No code yet</span>
+          <button class="download" id="copyHtml" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Copy</span></button>
+          <button class="download" id="openHtml" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Open</button>
+        </div>
+      </div>
+      <div class="output-body">
+        <div class="code-shell">
+          <div class="code-bar"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-file">index.html</span></div>
+          <textarea id="htmlCode" spellcheck="false" readonly aria-label="HTML output" placeholder="The generated HTML will appear here…"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ SETTINGS ============ -->
+  <main class="main settings-main" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
+    <section class="sidebar settings-card">
+      <div class="card-head">
+        <h1 class="heading">Settings</h1>
+        <p class="subheading">Choose how MądraTools looks.</p>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label class="label" for="uiTheme">Theme</label>
+          <select id="uiTheme"><option value="dark">Dark</option><option value="classic">Classic</option></select>
+          <p class="hint">Changes apply instantly and are remembered in this browser.</p>
+        </div>
+      </div>
+    </section>
+    <section class="output settings-output">
+      <div class="output-head"><span class="output-title">About</span></div>
+      <div class="output-body">
+        <dl class="info-list">
+          <div><dt>Version</dt><dd>1.1.0</dd></div>
+          <div><dt>Theme</dt><dd id="themeName">Dark</dd></div>
+          <div><dt>Image source</dt><dd>Wikimedia Commons</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
 </div>
 <script type="module">
 'use strict';
@@ -1627,10 +1928,17 @@ openHtmlButton.addEventListener('click',()=>{if(!htmlCode.value.trim())return;co
 window.addEventListener('beforeunload',()=>{activeUrls.forEach(u=>URL.revokeObjectURL(u));if(videoResultUrl)URL.revokeObjectURL(videoResultUrl);if(musicUrl)URL.revokeObjectURL(musicUrl);});
 </script>
 <script>
-(()=>{const dialog=document.getElementById('settingsDialog'),open=document.getElementById('openSettings'),select=document.getElementById('uiTheme');if(!dialog||!open||!select)return;let saved='classic';try{saved=localStorage.getItem('madraToolsUi')||'classic'}catch{}if(saved!=='dark')saved='classic';document.body.dataset.theme=saved;select.value=saved;open.addEventListener('click',()=>dialog.showModal());select.addEventListener('change',()=>{const value=select.value==='dark'?'dark':'classic';document.body.dataset.theme=value;try{localStorage.setItem('madraToolsUi',value)}catch{}});dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()})})();
-</script><script>
-(()=>{const select=document.getElementById('uiTheme');if(!select)return;let theme='dark';try{theme=localStorage.getItem('madraToolsUi')==='classic'?'classic':'dark'}catch{}const apply=()=>{document.body.dataset.theme=theme;select.value=theme};apply();select.addEventListener('change',()=>{theme=select.value==='classic'?'classic':'dark';try{localStorage.setItem('madraToolsUi',theme)}catch{}apply()})})();
-</script></body>
+/* Motyw: classic / dark (zapamiętywany w przeglądarce) */
+(()=>{const select=document.getElementById('uiTheme'),meta=document.querySelector('meta[name="theme-color"]'),name=document.getElementById('themeName'),colors={dark:'#0d1016',classic:'#f4c51e'};let theme='dark';try{theme=localStorage.getItem('madraToolsUi')==='classic'?'classic':'dark'}catch{}const apply=()=>{document.body.dataset.theme=theme;if(select)select.value=theme;if(meta)meta.content=colors[theme];if(name)name.textContent=theme==='dark'?'Dark':'Classic'};apply();if(select)select.addEventListener('change',()=>{theme=select.value==='classic'?'classic':'dark';try{localStorage.setItem('madraToolsUi',theme)}catch{}apply()})})();
+</script>
+<script>
+/* Zakładka HTML Code: licznik znaków i przycisk Copy (nie zmienia logiki generowania) */
+(()=>{const code=document.getElementById('htmlCode'),open=document.getElementById('openHtml'),copy=document.getElementById('copyHtml'),meta=document.getElementById('htmlMeta');if(!code||!open||!copy||!meta)return;
+const sync=()=>{const v=code.value,has=v.trim().length>0;copy.disabled=!has;meta.textContent=has?`${v.split('\n').length.toLocaleString()} lines · ${v.length.toLocaleString()} chars`:'No code yet'};
+new MutationObserver(sync).observe(open,{attributes:true,attributeFilter:['disabled']});
+code.addEventListener('input',sync);
+copy.addEventListener('click',async()=>{const label=copy.querySelector('span');try{await navigator.clipboard.writeText(code.value)}catch{code.removeAttribute('readonly');code.select();document.execCommand('copy');code.setAttribute('readonly','')}label.textContent='Copied';setTimeout(()=>{label.textContent='Copy'},1600)});
+sync()})();
+</script>
+</body>
 </html>
-
-
