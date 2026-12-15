@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4c51e">
 <title>MądraTools</title>
+<script>if(location.hash==='#imagebank')location.replace(new URL('imagebank.html',location.href).href);</script>
 <style>
 :root{--red:#c4122f;--red-dark:#9b0d24;--ink:#1d1a1a;--paper:#f1efee;--line:#d9d4d2;--muted:#6d6664;font-family:"Comic Sans MS","Comic Sans",cursive;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -16,7 +17,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .app{min-height:100vh;display:grid;grid-template-rows:auto auto 1fr}
 .top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#fff;border-bottom:2px solid var(--red)}
 .brand{font-size:17px;font-weight:700;letter-spacing:-.02em}
-.brand-logo{display:block;width:190px;height:auto;max-height:46px;object-fit:contain}.home-main{grid-column:1/-1;grid-row:3;width:100%;min-height:calc(100vh - 112px);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 18px;text-align:center}.home-logo{display:block;width:min(820px,90vw);height:auto;max-height:42vh;object-fit:contain}.home-main h1{margin:8px 0 0;font-size:clamp(24px,4vw,40px);line-height:1.15}.home-main p{margin:0;color:var(--muted);font-size:14px}.icon{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tab{gap:6px}.generate{display:inline-flex;align-items:center;justify-content:center;gap:8px}.output-head .actions{display:flex;align-items:center;gap:6px}
+.brand-logo{display:block;width:190px;height:auto;max-height:46px;object-fit:contain}.home-main{grid-column:1/-1;grid-row:3;width:100%;min-height:calc(100vh - 112px);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 18px;text-align:center}.home-logo{display:block;width:min(820px,90vw);height:auto;max-height:42vh;object-fit:contain}.home-main h1{margin:8px 0 0;font-size:clamp(24px,4vw,40px);line-height:1.15}.home-main p{margin:0;color:var(--muted);font-size:14px}.icon{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tab{gap:6px}.generate{display:inline-flex;align-items:center;justify-content:center;gap:8px}.generation-model-row{display:flex;align-items:end;gap:8px;margin-top:14px}.generation-model-select{display:grid;gap:5px;flex:0 1 54%;min-width:0;color:#fff}.generation-model-select span{font-size:11px;font-weight:700}.generation-model-select select{box-sizing:border-box;width:100%;min-width:0;height:43px;padding:0 8px;border:1px solid #ffffffa8;border-radius:3px;background:#fff;color:#342900;font:700 11px "Comic Sans MS","Comic Sans",cursive}.generation-model-row .generate{flex:1;min-width:0;height:43px;padding:8px 10px;white-space:nowrap}.output-head .actions{display:flex;align-items:center;gap:6px}
 .top-mark{color:var(--muted);font-size:12px}
 .main{grid-row:3;width:min(980px,calc(100% - 32px));margin:18px auto;display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;min-height:0}
 .sidebar{background:var(--red);color:#fff;padding:22px;display:flex;flex-direction:column;gap:18px;min-height:430px}
@@ -86,11 +87,13 @@ textarea:focus{outline-color:#9a7700}
           <label for="prompt">Prompt</label>
           <textarea id="prompt" required maxlength="1200" placeholder="e.g. a fluffy ginger cat in a green garden…"></textarea>
         </div>
-        <div style="height:14px"></div>
-        <button class="generate" id="generate" type="submit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span></button>
+        <div class="generation-model-row">
+          <label class="generation-model-select" for="imageModel"><span>Model</span><select id="imageModel" aria-label="Image generator model"><option value="1.1" selected>MądraTools Image Generator 1.1</option><option value="1.0">MądraTools Image Generator 1.0</option></select></label>
+          <button class="generate" id="generate" type="submit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span></button>
+        </div>
       </form>
             <div class="status" id="status" role="status" aria-live="polite">Ready.</div>
-      <div class="progress-info" id="progressInfo" hidden><span id="progressPercent">0%</span></div><div class="progress-wrap" id="progressWrap" hidden><div class="progress" id="progress"></div></div>
+      <div class="progress-info" id="progressInfo" hidden><span id="progressPercent">0%</span><span id="generationTime" title="Elapsed generation time">0:00</span></div><div class="progress-wrap" id="progressWrap" hidden><div class="progress" id="progress"></div></div>
     </section>
     <section class="output" aria-label="Result">
       <div class="output-head"><span>Result</span><div class="actions"><button class="download" id="copyImage" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy</button><button class="download" id="download" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download PNG</button></div></div>
@@ -108,7 +111,7 @@ textarea:focus{outline-color:#9a7700}
       </div>
     </section>
     <p class="footer">Source photos: Wikimedia Commons. Check image attribution in the downloaded result.</p>
-  </main><dialog class="training-modal" id="trainingModal"><div class="training-modal-head"><h2>Teach with an example</h2><button class="training-close" id="closeTrainingModal" type="button" aria-label="Close">×</button></div><p>Upload a reference image and write an exact description with at least 30 characters. Matching prompts may use the uploaded image as the subject, and it is used automatically if Wikimedia has no suitable match.</p><p class="training-subject-warning">IMPORTANT: For a clean cutout, upload an image where the subject clearly stands out from the background. Avoid matching or blended colors.</p><div class="field upload-control"><input id="trainingImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label class="media-drop" id="trainingDrop" for="trainingImage"><span class="upload-icon">＋</span><b id="trainingFileName">Choose a reference image</b><small>Maximum 8 MB</small></label></div><div class="field"><label for="trainingDescription">Exact image description</label><textarea id="trainingDescription" minlength="30" maxlength="600" placeholder="Describe the subject, colors, setting, lighting and composition in detail…"></textarea><small id="trainingDescriptionCount">0 / 30 characters minimum</small></div><p class="training-warning">Public storage: the image and description are saved in this Supabase project and can be accessed by anyone. Examples remain until manually deleted. Do not upload private images.</p><label class="training-consent"><input id="trainingConsent" type="checkbox"> I understand this example will be publicly accessible.</label><button class="generate training-submit" id="trainExample" type="button" disabled>Save Example</button><div class="training-status" id="trainingStatus" role="status" aria-live="polite">Loading saved examples…</div></dialog><main class="main audio-main" id="audioPanel" role="tabpanel" aria-labelledby="audioTab" hidden><section class="sidebar audio-sidebar"><h1 class="heading">Mądra Jedynus</h1><div class="field upload-control"><span>Audio file</span><input id="audioFile" type="file" accept="audio/*"><label class="media-drop" id="audioDrop" for="audioFile"><span class="upload-icon">＋</span><b>Drop audio here or browse</b><small>Choose one audio file</small></label><small id="audioFileList">No file selected</small></div><button class="generate" id="synthesize" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Create square video</span></button><div class="status" id="audioStatus" role="status" aria-live="polite">Ready</div><div class="progress-info" id="audioProgressInfo" hidden><span id="audioProgressPercent">0%</span></div><div class="progress-wrap" id="audioProgressWrap" hidden><div class="progress" id="audioProgress"></div></div></section><section class="output audio-output"><div class="audio-card"><video id="resultVideo" controls playsinline hidden></video><div class="download-row"><a class="download" id="videoDownload" hidden download="madra-jedynus-cover.webm">Download video</a></div></div></section></main>
+  </main><dialog class="training-modal" id="trainingModal"><div class="training-modal-head"><h2>Teach with an example</h2><button class="training-close" id="closeTrainingModal" type="button" aria-label="Close">×</button></div><p>Upload a reference image and write an exact description with at least 30 characters. Matching prompts may use the uploaded image as the subject, and it is used automatically if Wikimedia has no suitable match.</p><p class="training-subject-warning">IMPORTANT: For a clean cutout, upload an image where the subject clearly stands out from the background. Avoid matching or blended colors.</p><div class="field upload-control"><input id="trainingImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label class="media-drop" id="trainingDrop" for="trainingImage"><span class="upload-icon">＋</span><b id="trainingFileName">Choose a reference image</b><small>Maximum 8 MB</small></label></div><div class="field"><label for="trainingDescription">Exact image description</label><textarea id="trainingDescription" minlength="30" maxlength="600" placeholder="Describe the subject, colors, setting, lighting and composition in detail…"></textarea><small id="trainingDescriptionCount">0 / 30 characters minimum</small></div><p class="training-warning">Public storage: the image and description are saved in this Supabase project and can be accessed by anyone. Examples remain until manually deleted. Do not upload private images.</p><label class="training-consent"><input id="trainingConsent" type="checkbox"> I understand this example will be publicly accessible.</label><button class="generate training-submit" id="trainExample" type="button" disabled>Save Example</button><div class="training-status" id="trainingStatus" role="status" aria-live="polite">Loading saved examples…</div></dialog><main class="main audio-main" id="audioPanel" role="tabpanel" aria-labelledby="audioTab" hidden><section class="sidebar audio-sidebar"><h1 class="heading">Mądra Jedynus</h1><div class="field upload-control"><span>Audio or video file</span><input id="audioFile" type="file" accept="audio/*,video/*,.mp4,.webm,.mov,.m4v"><label class="media-drop" id="audioDrop" for="audioFile"><span class="upload-icon">＋</span><b>Drop audio or video here or browse</b><small>Video audio is extracted in real time</small></label><small id="audioFileList">No file selected</small></div><button class="generate" id="synthesize" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Create square video</span></button><div class="status" id="audioStatus" role="status" aria-live="polite">Ready</div><div class="progress-info" id="audioProgressInfo" hidden><span id="audioProgressPercent">0%</span></div><div class="progress-wrap" id="audioProgressWrap" hidden><div class="progress" id="audioProgress"></div></div></section><section class="output audio-output"><div class="audio-card"><video id="resultVideo" controls playsinline hidden></video><div class="download-row"><a class="download" id="videoDownload" hidden download="madra-jedynus-cover.webm">Download video</a></div></div></section></main>
 <main class="main music-main" id="musicPanel" role="tabpanel" aria-labelledby="musicTab" hidden><section class="sidebar music-sidebar"><h1 class="heading">Music Generator</h1><p class="subheading">Generate a song with a new sound and arrangement each time.</p><div class="field"><label for="musicLength">Length</label><select id="musicLength" class="music-select"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="90">1 minute 30 seconds</option><option value="120">2 minutes</option></select></div><button class="generate music-generate" id="generateMusic" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span></button><div class="music-progress-wrap" id="musicProgressWrap" hidden><div class="music-progress-track"><div id="musicProgressBar"></div></div><span id="musicProgressText">0%</span></div><div class="status" id="musicStatus" role="status" aria-live="polite">Ready.</div></section><section class="output music-output" aria-label="Generated music"><div class="output-head"><span id="musicSongInfo">Your song will appear here</span></div><div class="music-player"><audio id="musicResult" controls hidden></audio><a class="download" id="musicDownload" hidden download="madra-tools-song.wav">Download WAV</a></div></section></main><main class="main code-main" id="codePanel" role="tabpanel" aria-labelledby="codeTab" hidden><section class="sidebar code-sidebar"><h1 class="heading">HTML Code</h1><p class="subheading">Describe the page, its sections and where photos should go.</p><div class="field"><label for="htmlPrompt">Page description</label><textarea id="htmlPrompt" maxlength="4000" placeholder="“Moss Studio” craft shop in blue. Place photos in the background. Add Shop, Materials and Makers tabs."></textarea></div><div class="field upload-control"><span>Photos and videos</span><input id="htmlImages" type="file" accept="image/*,video/*" multiple><label class="media-drop" id="mediaDrop" for="htmlImages"><span class="upload-icon">＋</span><b>Drop files here or browse</b><small>Choose any number of photos or videos</small></label><small id="mediaFileList">No files selected</small></div><button class="generate" id="generateHtml" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Build HTML</span></button><div class="status" id="htmlStatus" role="status" aria-live="polite">Local smart scan · 30 page types · no model download.</div></section><section class="output code-output" aria-label="Generated HTML"><div class="output-head"><span>Generated code</span><div class="code-actions"><button class="download" id="openHtml" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Open</button></div></div><textarea id="htmlCode" spellcheck="false" readonly aria-label="HTML output"></textarea></section></main>
 </div>
 <script type="module">
@@ -116,7 +119,8 @@ textarea:focus{outline-color:#9a7700}
 const $ = id => document.getElementById(id);
 const MODEL_SEG = 'Xenova/segformer-b0-finetuned-ade-512-512';
 const MODEL_CAP = 'Xenova/vit-gpt2-image-captioning';
-let segmenter = null, captioner = null, hf = null, busy = false, segmenterUnavailable = false, captionerUnavailable = false;
+const MODEL_SCENE_AGENT = 'Xenova/mobilevit-small';
+let segmenter = null, captioner = null, sceneAgent = null, hf = null, busy = false, segmenterUnavailable = false, captionerUnavailable = false, sceneAgentUnavailable = false;
 let activeUrls = [];
 let currentGeneration = null;
 const FEEDBACK_KEY = 'generatorPreferenceMemoryV2';
@@ -173,7 +177,7 @@ const SCENES = [
   {pl:['pokoj','pokoju','salon','wnetrze','wnętrze','domu','room','interior'],en:'cozy room interior'},
   {pl:['pole','laka','łąka','trawa','ogrod','ogród','meadow','garden'],en:'green meadow garden'},
   {pl:['niebo','chmury','chmura','sky','clouds'],en:'dramatic sky clouds'}, {pl:['jezioro','rzeka','woda','lake','river'],en:'lake river landscape'},
-  {pl:['kosmos','kosmosie','gwiazdy','planeta','space','planet'],en:'outer space'}, {pl:['pustynia','piasek','desert'],en:'desert landscape'}
+  {pl:['kosmos','kosmosie','gwiazdy','planeta','space','planet'],en:'outer space'}, {pl:['pustynia','piasek','desert'],en:'desert landscape'}, {pl:['basen','basenu','basenie','swimming pool','pool','poolside'],en:'swimming pool'}
 ];
 const COLORS = [
   {pl:['rudy','ruda','rude','pomaranczowy','pomarańczowy','pomaranczowa','ginger','orange'],en:'ginger orange'},
@@ -233,16 +237,20 @@ async function fetchImage(o){
   for(const url of urls){if(!url)continue;try{const r=await fetch(url,{mode:'cors',cache:'force-cache',signal:AbortSignal.timeout(18000)});if(!r.ok)continue;const b=await r.blob();if(b.type.startsWith('image/'))return b;}catch(e){}}
   return null;
 }
-let progressFloor=0,progressEpoch=0;
+let progressFloor=0,progressEpoch=0,modelsLoading=false,generationStartedAt=0,generationTimer=null;
 function setStatus(message,kind=''){$('status').textContent=message;$('status').className='status'+(kind?' '+kind:'');}
 function resetProgress(){
-  progressEpoch++;progressFloor=0;
-  $('progressInfo').hidden=false;$('progressWrap').hidden=false;$('progress').style.width='0%';
+  if(generationTimer){clearInterval(generationTimer);generationTimer=null;}
+  progressEpoch++;progressFloor=0;modelsLoading=true;generationStartedAt=0;
+  $('progressInfo').hidden=true;$('progressWrap').hidden=true;$('progress').style.width='0%';$('progressPercent').textContent='0%';$('generationTime').textContent='0:00';
   return progressEpoch;
 }
+function renderGenerationTime(){if(!generationStartedAt)return;const seconds=Math.floor((performance.now()-generationStartedAt)/1000);$('generationTime').textContent=`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;}
+function startGenerationClock(epoch){modelsLoading=false;generationStartedAt=performance.now();$('progressInfo').hidden=false;$('progressWrap').hidden=false;renderGenerationTime();generationTimer=setInterval(()=>{if(epoch===progressEpoch)renderGenerationTime();},250);}
+function stopGenerationClock(){if(generationStartedAt)renderGenerationTime();if(generationTimer){clearInterval(generationTimer);generationTimer=null;}}
 function setProgress(value,epoch=progressEpoch){
-  if(epoch!==progressEpoch||!Number.isFinite(Number(value)))return;
-  const bounded=Math.max(0,Math.min(100,Number(value)));
+  if(modelsLoading||epoch!==progressEpoch||!Number.isFinite(Number(value)))return;
+  const raw=Math.max(0,Math.min(100,Number(value))),bounded=Math.max(0,Math.min(100,((raw-45)/55)*100));
   // Monotonic: a slower parallel task can never pull the bar backwards.
   progressFloor=Math.max(progressFloor,bounded);
   $('progressInfo').hidden=false;$('progressWrap').hidden=false;$('progress').style.width=progressFloor.toFixed(1)+'%';$('progressPercent').textContent=Math.round(progressFloor)+'%';
@@ -255,39 +263,56 @@ function createProgressCallback(start,span,epoch=progressEpoch){
     setProgress(start+Math.min(1,Math.max(0,raw))*span,epoch);
   };
 }
-async function loadModels(epoch=progressEpoch){
-  if((segmenter&&captioner)||(segmenterUnavailable&&captionerUnavailable))return;
+async function createResponsivePipeline(task,modelId,options){
+  try{return await hf.pipeline(task,modelId,options);}
+  catch(error){
+    const wasm=hf?.env?.backends?.onnx?.wasm,message=String(error?.message||error);
+    if(!wasm?.proxy||!/(worker|proxy|blob|cross.origin|content security)/i.test(message))throw error;
+    console.warn('Model worker could not start; retrying with the browser-compatible fallback.',error);wasm.proxy=false;
+    return hf.pipeline(task,modelId,options);
+  }
+}
+async function loadModels(epoch=progressEpoch,modelVersion='1.0'){
   if(!hf){
     updateStage('Preparing…',2,epoch);
     try{hf=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');if(typeof hf.pipeline!=='function')throw new Error('Transformers pipeline missing');}
-    catch(e){segmenterUnavailable=true;captionerUnavailable=true;console.warn('AI model CDN unavailable; continuing without segmentation and captions.',e);setProgress(45,epoch);setStatus('Image models unavailable; continuing with source images.');return;}
+    catch(e){segmenterUnavailable=true;captionerUnavailable=true;sceneAgentUnavailable=true;console.warn('AI model CDN unavailable; continuing without segmentation and captions.',e);setProgress(45,epoch);setStatus('Image models unavailable; continuing with source images.');return;}
     hf.env.useWasmCache=true;
+    try{hf.env.backends.onnx.wasm.proxy=true;}catch(e){console.warn('WASM worker proxy unavailable; using the browser default.',e);}
     try{hf.env.backends.onnx.wasm.numThreads=1;}catch(e){console.warn('WASM thread setting unavailable:',e);}
   }
   if(!segmenter&&!segmenterUnavailable){
     updateStage('Preparing image separation…',5,epoch);
-    try{segmenter=await hf.pipeline('image-segmentation',MODEL_SEG,{dtype:'q8',device:'wasm',progress_callback:createProgressCallback(5,19,epoch)});}
+    try{segmenter=await createResponsivePipeline('image-segmentation',MODEL_SEG,{dtype:'q8',device:'wasm',progress_callback:createProgressCallback(5,19,epoch)});}
     catch(e){segmenterUnavailable=true;console.warn('Image segmentation model unavailable; keeping the source subject image intact.',e);}
-    setProgress(24,epoch);
   }
+  setProgress(24,epoch);
   if(!captioner&&!captionerUnavailable){
     updateStage('Preparing image matching…',25,epoch);
-    try{captioner=await hf.pipeline('image-to-text',MODEL_CAP,{dtype:'q8',device:'wasm',progress_callback:createProgressCallback(25,17,epoch)});}
+    try{captioner=await createResponsivePipeline('image-to-text',MODEL_CAP,{dtype:'q8',device:'wasm',progress_callback:createProgressCallback(25,17,epoch)});}
     catch(e){captionerUnavailable=true;console.warn('Image caption model unavailable; continuing with prompt and image labels.',e);}
     setProgress(43,epoch);
+  }
+  if(!sceneAgent&&!sceneAgentUnavailable){
+    updateStage('Preparing independent image check…',43,epoch);
+    try{sceneAgent=await createResponsivePipeline('image-classification',MODEL_SCENE_AGENT,{dtype:'q8',device:'wasm',progress_callback:createProgressCallback(43,2,epoch)});}
+    catch(e){sceneAgentUnavailable=true;console.warn('Independent image checker unavailable; continuing with captions.',e);}
   }
   setProgress(45,epoch);
 }function outputCaption(out){if(Array.isArray(out)){const x=out[0];return typeof x==='string'?x:(x?.generated_text||x?.text||'');}return out?.generated_text||out?.text||String(out||'');}
 async function captionImage(image){try{return outputCaption(await captioner(image,{max_new_tokens:40})).trim();}catch(e){console.warn('Caption error',e);return '';}}
+async function classifyImage(image){try{const result=await sceneAgent(image,{top_k:5});return(Array.isArray(result)?result:result?[result]:[]).map(item=>String(item.label||'').trim()).filter(Boolean).slice(0,5);}catch(e){console.warn('Independent image check failed:',e);return[];}}
 function targetMatch(label,target){const l=norm(label);if(!target||!target.labels?.length)return true;return target.labels.some(x=>l===norm(x)||l.includes(norm(x))||norm(x).includes(l));}
-function captionScore(caption,meta,target,brief){const hay=norm(caption+' '+meta.title+' '+(meta.creator||''));let s=0;if(target?.en&&hay.includes(norm(target.en)))s+=4;for(const color of brief.colors){if(hay.includes(norm(color)))s+=1.2;}for(const detail of brief.details){if(hay.includes(norm(detail)))s+=1.0;}if(caption)s+=0.2;return s;}
+function subjectMismatchPenalty(value,target){if(!target?.id||target.id==='subject')return 0;const text=norm(value),aliases={cat:['cat','kitten','feline'],dog:['dog','puppy','canine'],horse:['horse','pony','foal'],bird:['bird','parrot','eagle','owl','sparrow'],person:['person','people','man','woman','boy','girl'],car:['car','automobile','vehicle'],bicycle:['bicycle','bike']};const targetWords=aliases[target.id]||[target.en];if(targetWords.some(word=>containsWord(text,word)))return 0;for(const [id,words] of Object.entries(aliases)){if(id!==target.id&&words.some(word=>containsWord(text,word)))return 14;}return 0;}
+function captionScore(caption,meta,target,brief){const hay=norm(caption+' '+meta.title+' '+(meta.creator||''));let s=-subjectMismatchPenalty(hay,target);if(target?.en&&hay.includes(norm(target.en)))s+=4;for(const color of brief.colors){if(hay.includes(norm(color)))s+=1.2;}for(const detail of brief.details){if(hay.includes(norm(detail)))s+=1.0;}if(caption)s+=0.2;return s;}
 const FEATURE_STOP=new Set('the and with from into over under near very nice good photo image picture picture of a an in on at for by'.split(' '));
 function featureTokens(...parts){
   const set=new Set();
   for(const part of parts){for(const token of norm(part).split(' ')){if(token.length>2&&!FEATURE_STOP.has(token))set.add(token);}}
   return [...set].slice(0,40);
 }
-function preferenceBonus(features){
+function promptAffinity(value,prompt){const wanted=featureTokens(prompt);if(!wanted.length)return 0;const actual=new Set(featureTokens(value));const overlap=wanted.filter(word=>actual.has(word)).length;return overlap/Math.sqrt(Math.max(1,wanted.length*actual.size));}function uniqueStrings(values){return [...new Set(values.map(value=>String(value||'').trim()).filter(Boolean))];}
+function promptHintTerms(text){const n=norm(text),hints=[];const rules=[[/\b(sunset|sunrise|golden hour|dawn|dusk)\b/,'golden hour sunset lighting'],[/\b(night|moon|moonlight|stars|cosmos)\b/,'night sky moonlight stars'],[/\b(snow|snowy|winter|frost)\b/,'snowy winter scenery'],[/\b(rain|rainy|storm|thunder)\b/,'rainy dramatic sky'],[/\b(neon|cyberpunk|city lights)\b/,'neon city lights'],[/\b(forest|wood|woods|jungle|leaves)\b/,'forest foliage'],[/\b(flower|flowers|petal|petals|garden)\b/,'flowers garden'],[/\b(beach|ocean|sea|coast)\b/,'coastal scenery'],[/\b(mountain|mountains|cliff)\b/,'mountain landscape'],[/\b(fog|mist|haze)\b/,'misty atmospheric haze']];for(const [pattern,value] of rules)if(pattern.test(n))hints.push(value);return uniqueStrings(hints);}function preferenceBonus(features){
   if(!features?.length)return 0;let total=0,count=0;
   for(const feature of features){const value=Number(feedbackMemory.weights[feature]||0);total+=Math.max(-3,Math.min(3,value));count++;}
   return count?total/Math.sqrt(count):0;
@@ -298,13 +323,15 @@ function chooseWeighted(items,scoreFn){
   const scores=items.map((item,index)=>({item,index,score:Number(scoreFn(item))||0}));
   const top=Math.max(...scores.map(x=>x.score));
   // Temperatura zapewnia eksplorację: preferencje pomagają, ale nie blokują nowych pomysłów.
-  const weights=scores.map(x=>Math.exp(Math.max(-4,Math.min(4,(x.score-top)*.72))));
+  const temperature=items.length>1 ? .52 : .72;
+  const weights=scores.map(x=>Math.exp(Math.max(-4,Math.min(4,(x.score-top)*temperature))));
   let roll=Math.random()*weights.reduce((a,b)=>a+b,0);
   for(let i=0;i<items.length;i++){roll-=weights[i];if(roll<=0)return items[i];}
   return items[items.length-1];
 }
-function pickVisualStyle(){return chooseWeighted(VISUAL_STYLES,s=>preferenceBonus([`style:${s.id}`])+Math.random()*.55);}
-function pickComposition(){return chooseWeighted(COMPOSITIONS,c=>preferenceBonus([`layout:${c.id}`])+Math.random()*.7);}
+let lastVisualStyleId='',lastCompositionId='';
+function pickVisualStyle(){const choices=VISUAL_STYLES.filter(s=>s.id!==lastVisualStyleId),selected=chooseWeighted(choices,s=>preferenceBonus([`style:${s.id}`])+Math.random()*.8);lastVisualStyleId=selected.id;return selected;}
+function pickComposition(){const choices=COMPOSITIONS.filter(c=>c.id!==lastCompositionId),selected=chooseWeighted(choices,c=>preferenceBonus([`layout:${c.id}`])+Math.random()*.9);lastCompositionId=selected.id;return selected;}
 function rateCurrent(value){
   if(!currentGeneration||currentGeneration.voted)return;
   currentGeneration.voted=value;
@@ -369,10 +396,10 @@ function rawMaskCanvas(mask){
   }
   ctx.putImageData(image,0,0);return raw;
 }
-async function makeCutout(blob,mask){
+async function makeCutout(blob,mask,autoInvert=true){
   const bitmap=await createImageBitmap(blob);
   // Ograniczamy roboczy rozmiar, ale zachowujemy proporcje oryginalnego zdjęcia.
-  const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
+  const scale=Math.min(1,600/Math.max(bitmap.width,bitmap.height));
   const w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale));
   const src=document.createElement('canvas');src.width=w;src.height=h;
   const sctx=src.getContext('2d',{willReadFrequently:true});sctx.drawImage(bitmap,0,0,w,h);bitmap.close?.();
@@ -386,7 +413,9 @@ async function makeCutout(blob,mask){
   const edgeX=Math.max(2,Math.round(w*.035)),edgeY=Math.max(2,Math.round(h*.035));
   for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const alpha=mdata[(y*w+x)*4+3];maskTotal++;if(alpha>127)maskWhite++;if(x<edgeX||x>=w-edgeX||y<edgeY||y>=h-edgeY){edgeSum+=alpha;edgeTotal++;}else if(x>w*.2&&x<w*.8&&y>h*.2&&y<h*.8){centerSum+=alpha;centerTotal++;}}
   const maskCoverage=maskWhite/Math.max(1,maskTotal),edgeMean=edgeSum/Math.max(1,edgeTotal),centerMean=centerSum/Math.max(1,centerTotal);
-  const invertMask=(maskCoverage>.58&&edgeMean>centerMean+18)||(maskCoverage>.9&&edgeMean>180);
+  const polarityScore=(coverage,edge,center)=>((center-edge)/255)-Math.abs(coverage-.38)*.24;
+  const invertedCoverage=1-maskCoverage,invertedEdge=255-edgeMean,invertedCenter=255-centerMean;
+  const invertMask=autoInvert&&polarityScore(invertedCoverage,invertedEdge,invertedCenter)>polarityScore(maskCoverage,edgeMean,centerMean)+.015;
 
   let minX=w,minY=h,maxX=-1,maxY=-1,found=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -423,42 +452,65 @@ async function createInferenceImage(blob,maxSide=512){
 }
 const imageBlobCache=new Map();
 async function cachedFetchImage(o){
-  if(imageBlobCache.has(o.id))return imageBlobCache.get(o.id);
+  if(imageBlobCache.has(o.id)){const cached=imageBlobCache.get(o.id);imageBlobCache.delete(o.id);imageBlobCache.set(o.id,cached);return cached;}
   const promise=fetchImage(o);imageBlobCache.set(o.id,promise);
+  while(imageBlobCache.size>16)imageBlobCache.delete(imageBlobCache.keys().next().value);
   const blob=await promise;if(!blob)imageBlobCache.delete(o.id);return blob;
 }
-async function opaqueImageCutout(blob){const bitmap=await createImageBitmap(blob);const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();return canvas;}
-async function inspectCandidate(o,target,brief,index,total){
+async function opaqueImageCutout(blob){const bitmap=await createImageBitmap(blob);const scale=Math.min(1,600/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();return canvas;}
+function toForegroundSegments(output){
+  if(Array.isArray(output))return output;
+  if(!output?.data||!output.width||!output.height)return[];
+  const channels=output.channels||Math.max(1,Math.floor(output.data.length/(output.width*output.height))),total=output.width*output.height;
+  let minAlpha=255,maxAlpha=0;if(channels>=4)for(let i=0;i<total;i++){const a=Number(output.data[i*channels+3])||0;minAlpha=Math.min(minAlpha,a);maxAlpha=Math.max(maxAlpha,a);}
+  const useAlpha=channels>=4&&maxAlpha-minAlpha>12,plane=new Uint8ClampedArray(total);let max=0;
+  for(let i=0;i<total;i++){let value;if(useAlpha)value=Number(output.data[i*channels+3])||0;else if(channels>=3)value=.299*(Number(output.data[i*channels])||0)+.587*(Number(output.data[i*channels+1])||0)+.114*(Number(output.data[i*channels+2])||0);else value=Number(output.data[i*channels])||0;plane[i]=value;max=Math.max(max,value);}
+  if(max<=1.01)for(let i=0;i<plane.length;i++)plane[i]=Math.round(plane[i]*255);
+  return[{label:'foreground',score:1,mask:{data:plane,width:output.width,height:output.height,channels:1}}];
+}
+async function inspectCandidate(o,target,brief,index,total,modelVersion='1.0'){
   const blob=await cachedFetchImage(o);if(!blob)return null;
   try{
-    const inferenceImage=await createInferenceImage(blob,448);
-    const caption=captioner?await captionImage(inferenceImage):'';    let best=null,segments=[];
-    if(segmenter){try{segments=await segmenter(inferenceImage)||[];}catch(e){console.warn('Image segmentation failed for candidate; keeping the full subject image.',e);}}
-    for(const segment of segments){
-      if(!targetMatch(segment.label,target))continue;
-      const score=segment.score==null?0.5:(Number(segment.score)||0);
-      if(!best||score>best.score)best={label:segment.label,score,mask:segment.mask};
+    const inferenceImage=await createInferenceImage(blob,320);
+    const caption=captioner?await captionImage(inferenceImage):'';
+    const analysisLabels=sceneAgent?await classifyImage(inferenceImage):[],analysisText=analysisLabels.join(' ');
+
+    const activeSegmenter=segmenter;
+    let best=null,segments=[];
+    if(activeSegmenter){try{segments=toForegroundSegments(await activeSegmenter(inferenceImage));}catch(e){console.warn('Image segmentation failed for candidate; keeping the full subject image.',e);}}
+    const ranked=segments.filter(segment=>targetMatch(segment.label,target)).map(segment=>({segment,score:segment.score==null?0.5:(Number(segment.score)||0)})).sort((a,b)=>b.score-a.score);
+    let cutout=null;
+    for(const candidate of ranked.slice(0,8)){
+      try{cutout=await makeCutout(blob,candidate.segment.mask,true);best={label:candidate.segment.label,score:candidate.score,mask:candidate.segment.mask};break;}
+      catch(maskError){console.debug('Skipping an unusable object mask:',candidate.segment.label,maskError?.message||maskError);}
     }
-    if(!best){const fallback=await opaqueImageCutout(blob);return {o,blob,caption,score:captionScore(caption,o,target,brief)-1.5,segment:null,cutout:fallback};}
-    let cutout;try{cutout=await makeCutout(blob,best.mask);}catch(maskError){console.warn('Subject mask failed; keeping the source image visible.',maskError);cutout=await opaqueImageCutout(blob);}
-    const score=captionScore(caption,o,target,brief)+best.score;
-    return {o,blob,caption,score,segment:{label:best.label,score:best.score},cutout};  }catch(e){console.warn('Candidate analysis failed:',cleanTitle(o),e);return null;}
-}async function getBestAssets(query,target,brief,{limit=8,requireMask=true,progressStart=46,progressSpan=26,epoch=progressEpoch}={}){
-  const items=await searchOpenverse(query);if(!items.length)return [];
+    if(!cutout){if(segments.length)console.warn('No usable subject mask was found; keeping the source image visible.');const fallback=await opaqueImageCutout(blob);return {o,blob,caption,analysisLabels,score:captionScore(caption+' '+analysisText,o,target,brief)-1.5,segment:null,cutout:fallback};}
+    const score=captionScore(caption+' '+analysisText,o,target,brief)+best.score;
+    return {o,blob,caption,analysisLabels,score,segment:{label:best.label,score:best.score},cutout};
+  }catch(e){console.warn('Candidate analysis failed:',cleanTitle(o),e);return null;}
+}function promptAttributeBonus(description,prompt){
+  const d=norm(description),p=norm(prompt);let score=0;
+  const groups=[['laughing','laugh','smiling','smile','śmiejący','usmiechniety'],['standing','stands','upright','stoi','stojacy'],['sitting','sits','seated','siedzi'],['close up','close-up','portrait','headshot','portret'],['fluffy','furry','long-haired','puszysty','futrzasty'],['orange','ginger','rudy','pomaranczowy']];
+  for(const group of groups){if(group.some(word=>p.includes(norm(word)))&&group.some(word=>d.includes(norm(word))))score+=3;}
+  return score;
+}async function getBestAssets(query,target,brief,{limit=8,requireMask=true,progressStart=46,progressSpan=26,epoch=progressEpoch,modelVersion='1.0',promptText=''}={}){
+  const queries=modelVersion==='1.1'?uniqueStrings([promptText,query]):[query];
+  const items=[],seen=new Set();
+  for(const searchQuery of queries){if(!searchQuery.trim())continue;const rows=await searchOpenverse(searchQuery);for(const row of rows){if(seen.has(row.id))continue;seen.add(row.id);items.push(row);}}
+  if(!items.length)return [];
   const fresh=items.filter(o=>!recentSubjectIds.has(o.id));
   const sourcePool=shuffled(fresh.length>=3?fresh:items);
-  const candidates=sourcePool.slice(0,Math.min(Math.max(1,Math.min(limit,6)),sourcePool.length));
+  const candidates=sourcePool.slice(0,Math.min(Math.max(1,Math.min(limit,8)),sourcePool.length));
   const analysed=[];
   for(let i=0;i<candidates.length;i++){
     updateStage('Searching…',progressStart+((i)/candidates.length)*progressSpan,epoch);
-    const result=await inspectCandidate(candidates[i],target,brief,i,candidates.length);if(result)analysed.push(result);setProgress(progressStart+((i+1)/candidates.length)*progressSpan,epoch);
+    const result=await inspectCandidate(candidates[i],target,brief,i,candidates.length,modelVersion);if(result)analysed.push(result);setProgress(progressStart+((i+1)/candidates.length)*progressSpan,epoch);
   }
-  return analysed.filter(x=>!requireMask||x.cutout).sort((a,b)=>{const af=featureTokens(a.caption,a.o.title,target?.en),bf=featureTokens(b.caption,b.o.title,target?.en);return (b.score+preferenceBonus(bf)+(feedbackMemory.dislikedIds.includes(b.o.id)?-8:0)+(feedbackMemory.likedIds.includes(b.o.id)?1.2:0))-(a.score+preferenceBonus(af)+(feedbackMemory.dislikedIds.includes(a.o.id)?-8:0)+(feedbackMemory.likedIds.includes(a.o.id)?1.2:0));}).slice(0,4);
-}
-function shuffled(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
+  return analysed.filter(x=>(!requireMask||x.cutout)&&subjectMismatchPenalty(x.caption+' '+(x.analysisLabels||[]).join(' ')+' '+x.o.title,target)<10).sort((a,b)=>{const af=featureTokens(a.caption,(a.analysisLabels||[]).join(' '),a.o.title,target?.en),bf=featureTokens(b.caption,(b.analysisLabels||[]).join(' '),b.o.title,target?.en),ab=a.score+preferenceBonus(af)+(modelVersion==='1.1'?promptAffinity(a.caption+' '+(a.analysisLabels||[]).join(' ')+' '+a.o.title,promptText)*7+promptAttributeBonus(a.caption+' '+(a.analysisLabels||[]).join(' ')+' '+a.o.title,promptText):0)+(feedbackMemory.dislikedIds.includes(a.o.id)?-8:0)+(feedbackMemory.likedIds.includes(a.o.id)?1.2:0),bb=b.score+preferenceBonus(bf)+(modelVersion==='1.1'?promptAffinity(b.caption+' '+(b.analysisLabels||[]).join(' ')+' '+b.o.title,promptText)*7+promptAttributeBonus(b.caption+' '+(b.analysisLabels||[]).join(' ')+' '+b.o.title,promptText):0)+(feedbackMemory.dislikedIds.includes(b.o.id)?-8:0)+(feedbackMemory.likedIds.includes(b.o.id)?1.2:0);return bb-ab;}).slice(0,4);
+}function shuffled(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
 const recentSubjectIds=(()=>{try{return new Set(JSON.parse(localStorage.getItem('generatorRecentSubject')||'[]'));}catch(e){return new Set();}})();
 function rememberSubject(id){if(!id)return;recentSubjectIds.add(id);while(recentSubjectIds.size>40)recentSubjectIds.delete(recentSubjectIds.values().next().value);try{localStorage.setItem('generatorRecentSubject',JSON.stringify([...recentSubjectIds]));}catch(e){}}
-function backgroundQueries(scene){
+function legacyBackgroundQueries(scene){
   const key=norm(scene);
   if(key.includes('forest'))return shuffled(['forest clearing landscape','woodland scenery background','trees and green nature landscape','quiet forest path']).slice(0,3);
   if(key.includes('mountain'))return shuffled(['mountain valley landscape','mountain range scenery','alpine meadow background','distant mountains nature']).slice(0,3);
@@ -466,9 +518,15 @@ function backgroundQueries(scene){
   if(key.includes('city')||key.includes('street'))return shuffled(['quiet urban street background','city park landscape','urban architecture scenery','empty city square background']).slice(0,3);
   if(key.includes('room')||key.includes('interior'))return shuffled(['minimal cozy room interior','sunlit living room background','simple home interior scenery']).slice(0,3);
   if(key.includes('meadow')||key.includes('garden'))return shuffled(['green meadow landscape','botanical garden scenery','quiet park greenery','flower field background']).slice(0,3);
+  if(key.includes('pool'))return shuffled(['swimming pool water and poolside','outdoor swimming pool blue water','indoor swimming pool scene','person-free swimming pool background']).slice(0,3);
   return shuffled(['green meadow landscape','woodland nature scenery','quiet garden background','rolling hills landscape','park with trees background','soft forest landscape']).slice(0,4);
 }
-function captionClutterPenalty(caption,target){
+function backgroundQueries(scene,brief={},target=null,promptText='',modelVersion='1.0'){
+  const base=legacyBackgroundQueries(scene);if(modelVersion!=='1.1')return base;
+  const context=uniqueStrings([...(brief.colors||[]),...(brief.details||[]),...promptHintTerms(promptText)]).join(' ');
+  const enriched=context?`${scene} background scenery ${context}`:`${scene} background scenery`;
+  return uniqueStrings([enriched,...base]).slice(0,2);
+}function captionClutterPenalty(caption,target){
   const c=' '+norm(caption)+' ';
   const main=target?.en?norm(target.en):'';
   const distractors=['person','people','man','woman','boy','girl','dog','cat','horse','bird','car','truck','bus','bicycle','motorcycle','crowd','portrait'];
@@ -478,23 +536,23 @@ function captionClutterPenalty(caption,target){
 }
 const recentBackgroundIds=(()=>{try{return new Set(JSON.parse(localStorage.getItem('generatorRecentBg')||'[]'));}catch(e){return new Set();}})();
 function rememberBackground(id){recentBackgroundIds.add(id);while(recentBackgroundIds.size>30)recentBackgroundIds.delete(recentBackgroundIds.values().next().value);try{localStorage.setItem('generatorRecentBg',JSON.stringify([...recentBackgroundIds]));}catch(e){}}
-async function getBackgrounds(query,brief,target,progressStart=76,progressSpan=17,epoch=progressEpoch){
-  const queries=backgroundQueries(query);const candidates=[];const seen=new Set();
+async function getBackgrounds(query,brief,target,progressStart=76,progressSpan=17,epoch=progressEpoch,promptText="",modelVersion="1.0"){
+  const queries=backgroundQueries(query,brief,target,promptText,modelVersion);const candidates=[];const seen=new Set();
   for(let i=0;i<queries.length;i++){
     const rows=await searchOpenverse(queries[i]);
     for(const row of rows){if(seen.has(row.id))continue;seen.add(row.id);candidates.push(row);}
     setProgress(progressStart+(i+1)/queries.length*3,epoch);
   }
   const pool=shuffled(candidates.filter(o=>!recentBackgroundIds.has(o.id))).concat(shuffled(candidates.filter(o=>recentBackgroundIds.has(o.id))));
-  const chosen=pool.slice(0,Math.min(9,pool.length));const out=[];
+  const chosen=pool.slice(0,Math.min(3,pool.length));const out=[];
   for(let i=0;i<chosen.length;i++){
     setStatus('Choosing a background…');setProgress(progressStart+3+((i)/Math.max(1,chosen.length))*progressSpan,epoch);
     const blob=await cachedFetchImage(chosen[i]);if(!blob){setProgress(progressStart+3+((i+1)/Math.max(1,chosen.length))*progressSpan,epoch);continue;}
-    const inferenceImage=await createInferenceImage(blob,448);
+    const inferenceImage=await createInferenceImage(blob,320);
     const caption=await captionImage(inferenceImage);
     const penalty=captionClutterPenalty(caption,target);
     const subjectHit=target?.en&&norm(caption).includes(norm(target.en))?5:0;
-    const score=captionScore(caption,chosen[i],null,brief)-penalty-subjectHit+(recentBackgroundIds.has(chosen[i].id)?-1.5:0)+(feedbackMemory.dislikedIds.includes(chosen[i].id)?-7:0)+(feedbackMemory.likedIds.includes(chosen[i].id)?1.2:0)+preferenceBonus(featureTokens(caption,chosen[i].title,'background'));
+    const scenicContext=[...(brief.colors||[]),...(brief.details||[]),...promptHintTerms(promptText)].join(" "),promptBonus=modelVersion==="1.1"?promptAffinity(caption+" "+chosen[i].title,scenicContext)*5:0;const score=captionScore(caption,chosen[i],null,brief)-penalty-subjectHit+promptBonus+(recentBackgroundIds.has(chosen[i].id)?-1.5:0)+(feedbackMemory.dislikedIds.includes(chosen[i].id)?-7:0)+(feedbackMemory.likedIds.includes(chosen[i].id)?1.2:0)+preferenceBonus(featureTokens(caption,chosen[i].title,'background'));
     // Tła z oczywistym drugim zwierzęciem, osobą lub pojazdem nie przechodzą dalej.
     if(penalty<5&&subjectHit===0)out.push({o:chosen[i],blob,caption,score});
     setProgress(progressStart+3+((i+1)/Math.max(1,chosen.length))*progressSpan,epoch);
@@ -722,9 +780,98 @@ function applySharedSceneTexture(ctx,seed=1){
   octx.putImageData(im,0,0);ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.34;ctx.drawImage(overlay,0,0);ctx.restore();
 }
 function addImageWatermark(canvas){const ctx=canvas.getContext('2d');ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(-.48);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 38px Arial,sans-serif';ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.22)';ctx.fillStyle='rgba(20,18,8,.14)';ctx.strokeText('MĄDRATOOLS',0,0);ctx.fillText('MĄDRATOOLS',0,0);ctx.restore();}
-async function composeImage(size,background,subject,epoch=progressEpoch,stylePreset=pickVisualStyle(),composition=pickComposition(),learnedExamples=[]){
+function applyPromptEffects(canvas,brief,promptText){
+  const ctx=canvas.getContext('2d'),n=norm(promptText),colorRgb={'ginger orange':[222,126,49],black:[35,37,42],white:[243,241,231],gray:[119,125,133],brown:[123,83,55],yellow:[228,187,54],blue:[66,128,196],red:[190,63,59],green:[69,145,86],pink:[213,123,166]};
+  const wanted=(brief?.colors||[]).find(c=>colorRgb[c]);if(wanted){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=['black','white'].includes(wanted)?.06:.11;ctx.fillStyle=`rgb(${colorRgb[wanted].join(',')})`;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+  ctx.save();ctx.globalCompositeOperation='screen';
+  if(/sunset|sunrise|golden hour|dawn|dusk/.test(n)){const g=ctx.createLinearGradient(0,0,260,260);g.addColorStop(0,'rgba(255,171,91,.34)');g.addColorStop(.52,'rgba(245,133,78,.10)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,300,300);}
+  if(/night|moon|moonlight|stars|cosmos/.test(n)){const g=ctx.createRadialGradient(232,55,2,232,55,180);g.addColorStop(0,'rgba(139,190,255,.25)');g.addColorStop(1,'rgba(67,104,197,0)');ctx.fillStyle=g;ctx.fillRect(0,0,300,300);}
+  if(/neon|cyberpunk/.test(n)){const a=ctx.createRadialGradient(24,125,2,24,125,190);a.addColorStop(0,'rgba(255,49,188,.20)');a.addColorStop(1,'rgba(255,49,188,0)');ctx.fillStyle=a;ctx.fillRect(0,0,300,300);const b=ctx.createRadialGradient(280,145,2,280,145,180);b.addColorStop(0,'rgba(39,225,255,.18)');b.addColorStop(1,'rgba(39,225,255,0)');ctx.fillStyle=b;ctx.fillRect(0,0,300,300);}
+  if(/soft light|studio light|soft lighting/.test(n)){ctx.fillStyle='rgba(255,246,225,.08)';ctx.fillRect(0,0,300,300);}
+  ctx.restore();
+  const sparkle=/sparkle|sparkling|magic|magical|stars|cosmos/.test(n),snow=/snow|snowy|winter|frost/.test(n),petals=/flower|flowers|petal|petals/.test(n),leaves=/leaves|falling leaves|forest/.test(n);
+  if(!sparkle&&!snow&&!petals&&!leaves)return;
+  ctx.save();for(let i=0;i<34;i++){const x=Math.random()*300,y=Math.random()*300,size=snow?1+Math.random()*2.2:1+Math.random()*1.5;ctx.globalAlpha=snow?.32+Math.random()*.42:.18+Math.random()*.36;ctx.fillStyle=snow?'#fff':petals?'#ffd9e8':leaves?'#dca95d':'#fff4bd';if(sparkle&&i%5===0){ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-size*2,y);ctx.lineTo(x+size*2,y);ctx.moveTo(x,y-size*2);ctx.lineTo(x,y+size*2);ctx.stroke();}else{ctx.beginPath();ctx.ellipse(x,y,size,size*(leaves?1.8:1),Math.random()*Math.PI,0,Math.PI*2);ctx.fill();}}ctx.restore();
+}function scenePlanFromPrompt(promptText,caption='',composition={}){
+  const n=norm(promptText+' '+caption);
+  let x=composition.x??(.35+Math.random()*.3),bottom=Math.min(.91,Math.max(.7,(composition.y??.72)+.12)),scale=composition.scale??(.88+Math.random()*.3);
+  if(/\b(left|left side|on the left|po lewej|z lewej)\b/.test(n))x=.34;
+  if(/\b(right|right side|on the right|po prawej|z prawej)\b/.test(n))x=.66;
+  if(/\b(center|centre|centered|middle|na srodku|posrodku)\b/.test(n))x=.5;
+  if(/\b(close up|close-up|portrait|headshot|zbliżenie|zblizenie|portret)\b/.test(n))scale=1.22;
+  if(/\b(small|tiny|far away|distant|w oddali|malutki)\b/.test(n))scale=.68;
+  if(/\b(flying|in the sky|floating|lewituj|latający|latajacy)\b/.test(n))bottom=.62;
+  if(/\b(standing|stands|stojący|stojaca|sitting|sits|siedzi|stoi|on the ground|na ziemi)\b/.test(n))bottom=.84;
+  if(/\b(laughing|smiling|laugh|smile|śmiejący|smiejacy|uśmiechnięty|usmiechniety)\b/.test(n))scale=Math.max(scale,1.04);
+  return{x,bottom,scale};
+}function recolorPromptSubject(source,promptText,brief){
+  const n=norm(promptText),isAnimal=(brief?.subjects||[]).some(s=>['cat','dog','horse','bird'].includes(s.id));
+  if(!isAnimal)return source;
+  const requested=(brief?.colors||[]).find(c=>['ginger orange','black','white','gray','brown','yellow','blue','red','green','pink'].includes(c));
+  if(!requested)return source;
+  const palette={'ginger orange':[226,128,48],black:[48,47,46],white:[238,232,216],gray:[132,132,132],brown:[130,84,53],yellow:[218,177,62],blue:[75,126,180],red:[178,65,57],green:[90,139,79],pink:[196,123,143]},target=palette[requested];
+  if(requested==='ginger orange'&&!/\b(cat|kitten|dog|puppy|fur|coat|sierść|sierc|futro|rudy|ruda|rude)\b/.test(n))return source;
+  const scale=Math.min(1,480/Math.max(source.width,source.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,canvas.width,canvas.height);const im=ctx.getImageData(0,0,canvas.width,canvas.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<36)continue;const lum=(.30*d[i]+.59*d[i+1]+.11*d[i+2])/255;let amount=requested==='white'?Math.max(0,.65-lum)*.7:requested==='black'?Math.max(0,lum-.12)*.68:.48;if(lum<.12)amount*=.45;for(let c=0;c<3;c++){const shade=requested==='white'?Math.min(255,target[c]+(lum-.5)*48):requested==='black'?target[c]+lum*55:target[c]*(.72+lum*.42);d[i+c]=Math.max(0,Math.min(255,Math.round(d[i+c]*(1-amount)+shade*amount)));}}
+  ctx.putImageData(im,0,0);return canvas;
+}
+function applyQuickPaintStyle(canvas,preset){
+  if(!preset)return;const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;layer.getContext('2d').drawImage(canvas,0,0);
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.filter=`saturate(${preset.sat||1}) contrast(${preset.contrast||1})`;ctx.drawImage(layer,0,0);ctx.filter='none';
+  const warmth=(Number(preset.warm)||0)-(Number(preset.cool)||0);if(Math.abs(warmth)>1){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=Math.min(.09,Math.abs(warmth)/180);ctx.fillStyle=warmth>0?'#ffbf79':'#78b8e4';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+}
+async function paintUnifiedScene(ctx,backgroundCanvas,subjectCutout,extraCanvases=[],seed=1,plan={}){
+  const w=300,h=300,small=document.createElement('canvas');small.width=160;small.height=160;
+  let state=(seed>>>0)||1;const rand=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296;};
+  const sm=small.getContext('2d',{willReadFrequently:true});drawCoverRandom(sm,backgroundCanvas,160,160,1+rand()*.32,rand()<.5,(rand()-.5)*.3,(rand()-.5)*.3);
+  const pixels=sm.getImageData(0,0,160,160),data=pixels.data;
+  for(let i=0;i<data.length;i+=4){for(let c=0;c<3;c++)data[i+c]=Math.round(data[i+c]/12)*12;data[i+3]=255;}
+  sm.putImageData(pixels,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter='blur(.35px)';ctx.drawImage(small,0,0,w,h);ctx.filter='none';
+  const colorAt=(x,y)=>{const i=(Math.max(0,Math.min(159,y))*160+Math.max(0,Math.min(159,x)))*4;return [data[i],data[i+1],data[i+2]];};
+  // Dense overlapping rounded paint marks keep the landscape fully covered without scratchy line gaps.
+  ctx.save();ctx.globalAlpha=.22;
+  for(let i=0;i<900;i++){
+    const gx=Math.floor(rand()*160),gy=Math.floor(rand()*160),c=colorAt(gx,gy),px=gx*1.875,py=gy*1.875;
+    ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.beginPath();ctx.ellipse(px,py,3.8+rand()*2.2,3.1+rand()*2,rand()*Math.PI,0,Math.PI*2);ctx.fill();
+    if(i%300===299)await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+  ctx.restore();
+  if(subjectCutout){
+    const recolored=plan.subjectColorCanvas||subjectCutout,guide=document.createElement('canvas');guide.width=120;guide.height=120;
+    const gc=guide.getContext('2d',{willReadFrequently:true}),fit=Math.min(84/recolored.width,88/recolored.height),sw=recolored.width*fit,sh=recolored.height*fit;
+    gc.drawImage(recolored,(120-sw)/2,98-sh,sw,sh);const gd=gc.getImageData(0,0,120,120).data;
+    const xCenter=150+(Number(plan.x??.5)-.5)*210,bottom=300*Number(plan.bottom??.82),subjectScale=Number(plan.scale??.96),unit=2.25*subjectScale;
+    ctx.save();ctx.lineCap='round';
+    // Paint every occupied mask cell with overlapping soft bristles so the silhouette has no holes.
+    for(let y=0;y<120;y+=2){for(let x=0;x<120;x+=2){
+      const i=(y*120+x)*4,a=gd[i+3];if(a<48)continue;
+      const c=[gd[i],gd[i+1],gd[i+2]],px=xCenter+(x-60)*unit,py=bottom+(y-98)*unit;
+      if(px<0||px>300||py<0||py>300)continue;
+      const gx=(x<119?gd[i+4]:gd[i])-(x>0?gd[i-4]:gd[i]),gy=(y<119?gd[i+120*4]:gd[i])-(y>0?gd[i-120*4]:gd[i]);
+      const angle=Math.atan2(gy,gx)+Math.PI/2+(rand()-.5)*.26;
+      ctx.globalAlpha=Math.min(.96,(a/255)*.93);ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.beginPath();ctx.ellipse(px,py,unit*1.6,unit*1.35,angle,0,Math.PI*2);ctx.fill();
+    }if(y%12===10)await new Promise(resolve=>requestAnimationFrame(resolve));}
+    ctx.restore();
+  }
+  if(extraCanvases.length){
+    const palette=[];
+    for(const image of extraCanvases.slice(0,2)){const sample=document.createElement('canvas');sample.width=12;sample.height=12;const sc=sample.getContext('2d',{willReadFrequently:true});sc.drawImage(image,0,0,12,12);const sd=sc.getImageData(0,0,12,12).data;for(let n=0;n<12;n++){const i=Math.floor(rand()*144)*4;palette.push([sd[i],sd[i+1],sd[i+2]]);}}
+    ctx.save();ctx.globalAlpha=.18;for(let i=0;i<110;i++){const c=palette[Math.floor(rand()*palette.length)];if(!c)break;const x=rand()*300,y=rand()*300;ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.beginPath();ctx.ellipse(x,y,3+rand()*4,2+rand()*3,rand()*Math.PI,0,Math.PI*2);ctx.fill();}ctx.restore();
+  }
+}async function composeImage(size,background,subject,epoch=progressEpoch,stylePreset=pickVisualStyle(),composition=pickComposition(),learnedExamples=[],options={}){
+  const modelVersion=options.modelVersion||'1.0',promptText=options.promptText||'';
   const canvas=document.createElement('canvas');canvas.width=300;canvas.height=300;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  if(modelVersion==='1.1'){
+    updateStage('Painting the whole scene…',94,epoch);
+    const source=await makeImageFromBlob(background.blob);
+    const textureAssets=(options.textureAssets||[]).filter(item=>item?.blob&&item.o?.id!==subject.o?.id).slice(0,2);
+    const extras=await Promise.all(textureAssets.map(item=>makeImageFromBlob(item.blob).catch(()=>null)));
+    const plan=scenePlanFromPrompt(promptText,subject.caption,composition);plan.subjectColorCanvas=recolorPromptSubject(subject.cutout,promptText,options.brief);await paintUnifiedScene(ctx,source,subject.cutout,extras.filter(Boolean),Math.floor(Math.random()*0x7fffffff),plan);
+    source.close?.();extras.forEach(image=>image?.close?.());
+    applyQuickPaintStyle(canvas,stylePreset);applyPromptEffects(canvas,options.brief,promptText);applyTrainingPalette(canvas,learnedExamples);addImageWatermark(canvas);
+    updateStage('Finishing painted scene…',98,epoch);return canvas;
+  }
   const bg=await makeImageFromBlob(background.blob);
   const bleed=18,bgCanvas=document.createElement('canvas');bgCanvas.width=size+bleed*2;bgCanvas.height=size+bleed*2;
   const bgCtx=bgCanvas.getContext('2d');
@@ -733,7 +880,7 @@ async function composeImage(size,background,subject,epoch=progressEpoch,stylePre
   drawCoverRandom(bgCtx,bg,bgCanvas.width,bgCanvas.height,bgZoom,bgFlip,Math.random()*.28-.14,Math.random()*.28-.14);
   bgCtx.filter='none';bg.close?.();ctx.drawImage(bgCanvas,bleed,bleed,size,size,0,0,300,300);
   const veil=ctx.createLinearGradient(0,0,300,300);veil.addColorStop(0,'rgba(24,30,26,.035)');veil.addColorStop(1,'rgba(18,20,18,.12)');ctx.fillStyle=veil;ctx.fillRect(0,0,300,300);
-  await softenBackgroundDistractions(ctx,background.blob,bleed,epoch);
+  if(modelVersion==="1.0")await softenBackgroundDistractions(ctx,background.blob,bleed,epoch);
 
   const cutout=transformCutout(subject.cutout,stylePreset);
   const fit=Math.min(226/cutout.width,230/cutout.height),scale=fit*composition.scale*(.94+Math.random()*.12),dw=cutout.width*scale,dh=cutout.height*scale;
@@ -762,48 +909,50 @@ async function composeImage(size,background,subject,epoch=progressEpoch,stylePre
   applySharedSceneTexture(ctx,Math.floor(Math.random()*0x7fffffff));
   updateStage('Finishing…',98,epoch);
   // Wspólna analiza Oklab, posterizacja i wygładzanie wiążą tło i obiekt w jedną estetykę.
-  stylizeWithColorAnalysis(canvas,stylePreset);applyTrainingPalette(canvas,learnedExamples);addImageWatermark(canvas);
+  stylizeWithColorAnalysis(canvas,stylePreset);if(modelVersion==="1.1")applyPromptEffects(canvas,options.brief,promptText);applyTrainingPalette(canvas,learnedExamples);addImageWatermark(canvas);
   return canvas;
 }
 
 function trainingReferenceUrl(example){return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${encodeURIComponent(example.storagePath||'')}`;}
-async function inspectTrainingReference(example,target,brief){
+async function inspectTrainingReference(example,target,brief,modelVersion="1.0"){
   if(!example?.storagePath)return null;
   const url=trainingReferenceUrl(example),o={id:`training:${example.id}`,title:example.description,creator:'MądraTools uploaded reference',url,thumbnail:url,foreign_landing_url:url,license:'User supplied reference'};
   const blob=await cachedFetchImage(o);if(!blob)return null;
-  return inspectCandidate(o,target,brief,0,1);
+  return inspectCandidate(o,target,brief,0,1,modelVersion);
 }
 function blendRgb(a,b,t){return a.map((v,i)=>Math.round(v*(1-t)+b[i]*t));}
 async function makePaletteBackground(palette){
   const base=[palette?.r??94,palette?.g??133,palette?.b??102],light=blendRgb(base,[248,242,219],.72),deep=blendRgb(base,[19,31,29],.58),canvas=document.createElement('canvas');canvas.width=600;canvas.height=600;const ctx=canvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,600,600);grad.addColorStop(0,`rgb(${light.join(',')})`);grad.addColorStop(.55,`rgb(${base.join(',')})`);grad.addColorStop(1,`rgb(${deep.join(',')})`);ctx.fillStyle=grad;ctx.fillRect(0,0,600,600);const glow=ctx.createRadialGradient(170,140,20,300,280,520);glow.addColorStop(0,'rgba(255,255,255,.25)');glow.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,600,600);return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
 }async function generate(){
   if(busy)return;const description=$('prompt').value.trim();if(!description){setStatus('Enter a prompt.','error');return;}
-  busy=true;$('generate').disabled=true;$('generate').innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>Generating…</span>';$('download').hidden=true;$('copyImage').hidden=true;$('feedback').hidden=true;$('feedbackNote').textContent='';$('like').disabled=false;$('dislike').disabled=false;imageBlobCache.clear();$('like').setAttribute('aria-pressed','false');$('dislike').setAttribute('aria-pressed','false');$('finalCanvas').hidden=true;$('empty').hidden=false;$('empty').textContent='Preparing…';
-  const epoch=resetProgress();setStatus('Preparing…');
+  busy=true;$('generate').disabled=true;$('generate').innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>Generating…</span>';$('download').hidden=true;$('copyImage').hidden=true;$('feedback').hidden=true;$('feedbackNote').textContent='';$('like').disabled=false;$('dislike').disabled=false;$('like').setAttribute('aria-pressed','false');$('dislike').setAttribute('aria-pressed','false');$('finalCanvas').hidden=true;$('empty').hidden=false;$('empty').textContent='Preparing…';
+  const modelVersion=$('imageModel')?.value||'1.1';const epoch=resetProgress();setStatus(`Preparing MądraTools Image Generator ${modelVersion}…`);
   try{
     await trainingExamplesReady;const learnedExamples=relevantTrainingExamples(description);const brief=parseBrief(description);if(!brief.subjects.length)throw new Error('Describe a clear subject.');
-    await loadModels(epoch);setProgress(45,epoch);
+    await loadModels(epoch,modelVersion);startGenerationClock(epoch);setProgress(45,epoch);
     const target=brief.subjects[0];
     const query=[...brief.colors,...brief.details,target.en,...learnedExamples.slice(0,2).map(example=>example.description)].join(' ');
     let assets=[],sourceError=null;
-    try{assets=await getBestAssets(query,target,brief,{limit:8,requireMask:true,progressStart:46,progressSpan:24,epoch});}catch(error){sourceError=error;console.warn('Wikimedia search failed; trying saved reference images.',error);}
-    const useReference=learnedExamples.length>0&&(!assets.length||Math.random()<.35);
+    try{assets=await getBestAssets(query,target,brief,{limit:4,requireMask:true,progressStart:46,progressSpan:24,epoch,modelVersion,promptText:description});}catch(error){sourceError=error;console.warn('Wikimedia search failed; trying saved reference images.',error);}
+    const words=new Set(featureTokens(description));
+    const matching=learnedExamples.map(example=>{const tokens=example.tokens||featureTokens(example.description||'');const overlap=tokens.filter(token=>words.has(token)).length;return {example,score:overlap/Math.sqrt(Math.max(1,tokens.length*words.size))};}).sort((a,b)=>b.score-a.score)[0];
+    const hasPromptMatch=!!matching&&(matching.score>=.08||!assets.length);
+    const useReference=!!matching&&(!assets.length||(modelVersion==='1.1'&&hasPromptMatch)||Math.random()<.35);
     let referenceAsset=null;
     if(useReference){
-      const matching=chooseWeighted(learnedExamples,example=>{const words=new Set(featureTokens(description));const overlap=(example.tokens||[]).filter(token=>words.has(token)).length;return overlap/Math.sqrt(Math.max(1,(example.tokens||[]).length));});
       setStatus('Using your uploaded example…');
-      try{referenceAsset=await inspectTrainingReference(matching,target,brief);}catch(error){console.warn('Saved reference image could not be prepared.',error);}
+      try{referenceAsset=await inspectTrainingReference(matching.example,target,brief,modelVersion);}catch(error){console.warn('Saved reference image could not be prepared.',error);}
     }
     if(!assets.length&&!referenceAsset)throw sourceError||new Error('No matching image found, and the saved example could not be loaded.');
-    const subject=referenceAsset?referenceAsset:chooseWeighted(assets,a=>a.score+preferenceBonus(featureTokens(a.caption,a.o.title,target.en,'subject'))+sourcePreference(a.o.id)+trainingMatchBonus(a.caption+' '+a.o.title,learnedExamples));
+    const subject=referenceAsset?referenceAsset:chooseWeighted(assets,a=>a.score+preferenceBonus(featureTokens(a.caption,a.o.title,target.en,'subject'))+sourcePreference(a.o.id)+trainingMatchBonus(a.caption+' '+(a.analysisLabels||[]).join(' ')+' '+a.o.title,learnedExamples));
     rememberSubject(subject.o.id);setProgress(71,epoch);
-    let backgrounds=[];try{backgrounds=await getBackgrounds(brief.scene,brief,target,73,18,epoch);}catch(error){console.warn('Background search failed; using the saved example colors.',error);}
+    let backgrounds=[];try{backgrounds=await getBackgrounds(brief.scene,brief,target,73,18,epoch,description,modelVersion);}catch(error){console.warn('Background search failed; using the saved example colors.',error);}
     if(!backgrounds.length){if(!learnedExamples.length)throw new Error('Could not find a background. Try again.');const blob=await makePaletteBackground(learnedExamples[0].palette);if(!blob)throw new Error('Could not create a background from the saved example.');backgrounds=[{o:{id:'training-palette-background',title:'Uploaded example color palette',creator:'MądraTools'},blob,caption:'uploaded example color palette',score:0}];}
-    const background=chooseWeighted(backgrounds.slice(0,Math.min(4,backgrounds.length)),b=>b.score+preferenceBonus(featureTokens(b.caption,b.o.title,'background'))+sourcePreference(b.o.id)+trainingMatchBonus(b.caption+' '+b.o.title,learnedExamples));
+    const background=chooseWeighted(backgrounds.slice(0,Math.min(4,backgrounds.length)),b=>b.score+preferenceBonus(featureTokens(b.caption,b.o.title,'background'))+sourcePreference(b.o.id)+trainingMatchBonus(b.caption+' '+(b.analysisLabels||[]).join(' ')+' '+b.o.title,learnedExamples));
     rememberBackground(background.o.id);
     const visualStyle=pickVisualStyle(),composition=pickComposition();
     updateStage('Creating…',93,epoch);
-    const canvas=await composeImage(300,background,subject,epoch,visualStyle,composition,learnedExamples);
+    const canvas=await composeImage(300,background,subject,epoch,visualStyle,composition,learnedExamples,{modelVersion,promptText:description,brief,textureAssets:assets});
     const visible=$('finalCanvas');visible.width=300;visible.height=300;visible.getContext('2d').clearRect(0,0,300,300);visible.getContext('2d').drawImage(canvas,0,0);visible.hidden=false;$('empty').hidden=true;
     setProgress(99,epoch);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
@@ -820,7 +969,7 @@ async function makePaletteBackground(palette){
     currentGeneration={features:[...new Set(features)].slice(0,60),ids:[subject.o.id,background.o.id],voted:0};
     $('feedback').hidden=false;
   }catch(error){console.error(error);empty.textContent='Could not create an image.';empty.hidden=false;setStatus(error instanceof Error?error.message:'Image generation failed.','error');}
-  finally{busy=false;$('generate').disabled=false;$('generate').innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span>';}
+  finally{stopGenerationClock();busy=false;$('generate').disabled=false;$('generate').innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span>';}
 }
 $('copyImage').addEventListener('click',async()=>{const canvas=$('finalCanvas');if(!canvas||canvas.hidden)return;try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Could not prepare the image.');if(!navigator.clipboard?.write||typeof ClipboardItem==='undefined')throw new Error('Image copying is not available in this browser context. Open this site over HTTPS and try again.');await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);setStatus('Image copied to clipboard.','success');}catch(error){setStatus(error instanceof Error?error.message:'Could not copy image.','error');}});
 $('like').addEventListener('click',()=>rateCurrent(1));
@@ -862,15 +1011,32 @@ function builtinVoiceBytes(){return base64Bytes(BUILTIN_VOICE_MP4);}
 let audioBytes=null,videoResultUrl='';
 const audioFile=$('audioFile'),synthButton=$('synthesize');
 function setAudioProgress(value,label){const pct=Math.max(0,Math.min(100,Number(value)||0));$('audioProgressInfo').hidden=false;$('audioProgressWrap').hidden=false;$('audioProgress').style.width=pct.toFixed(1)+'%';$('audioProgressPercent').textContent=Math.round(pct)+'%';}
-function setAudioFile(file){audioBytes=file&&file.type.startsWith('audio/')?file:null;synthButton.disabled=!audioBytes;$('audioFileList').textContent=audioBytes?audioBytes.name:'No file selected';videoDownload.hidden=true;$('resultVideo').hidden=true;if(videoResultUrl)URL.revokeObjectURL(videoResultUrl);if(musicUrl)URL.revokeObjectURL(musicUrl);$('audioStatus').textContent=audioBytes?'Audio ready':'Ready';$('audioProgressInfo').hidden=true;$('audioProgressWrap').hidden=true;$('audioProgress').style.width='0%';}
-audioFile.addEventListener('change',()=>setAudioFile(audioFile.files?.[0]||null));const audioDrop=$('audioDrop');audioDrop.addEventListener('dragover',event=>{event.preventDefault();audioDrop.classList.add('dragover');});audioDrop.addEventListener('dragleave',()=>audioDrop.classList.remove('dragover'));audioDrop.addEventListener('drop',event=>{event.preventDefault();audioDrop.classList.remove('dragover');setAudioFile(Array.from(event.dataTransfer.files||[]).find(file=>file.type.startsWith('audio/'))||null);});function monoFromChannels(channels,length){const count=channels.length;if(!count)return new Float32Array(0);const out=new Float32Array(length);for(const channel of channels)for(let i=0;i<length;i++)out[i]+=channel[i]/count;return out;}
+function playableUpload(file){return !!file&&(/^(audio|video)\//i.test(file.type)||/\.(mp3|wav|m4a|aac|ogg|flac|mp4|webm|mov|m4v|ogv)$/i.test(file.name));}
+function setAudioFile(file){audioBytes=playableUpload(file)?file:null;synthButton.disabled=!audioBytes;$('audioFileList').textContent=audioBytes?audioBytes.name:'No file selected';videoDownload.hidden=true;$('resultVideo').hidden=true;if(videoResultUrl)URL.revokeObjectURL(videoResultUrl);if(musicUrl)URL.revokeObjectURL(musicUrl);$('audioStatus').textContent=!audioBytes?'Ready':audioBytes.type.startsWith('video/')?'Video ready — audio will be extracted':'Audio ready';$('audioProgressInfo').hidden=true;$('audioProgressWrap').hidden=true;$('audioProgress').style.width='0%';}
+async function decodeVideoAudio(file,audioContext){
+  const captureMethod=HTMLMediaElement.prototype.captureStream?'captureStream':HTMLMediaElement.prototype.mozCaptureStream?'mozCaptureStream':'';
+  if(!captureMethod||typeof MediaRecorder==='undefined')throw new Error('This browser cannot extract audio from video. Choose an audio file or use Firefox/Chrome with MediaRecorder support.');
+  const url=URL.createObjectURL(file),video=document.createElement('video');video.preload='auto';video.playsInline=true;video.src=url;
+  try{
+    await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error('Could not read the uploaded video.'));video.load();});
+    if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error('The uploaded video has no readable duration.');
+    const stream=video[captureMethod]();if(!stream.getAudioTracks().length)throw new Error('No audio track was found in this video.');
+    const audioOnlyStream=new MediaStream(stream.getAudioTracks());
+    const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type));
+    const recorder=new MediaRecorder(audioOnlyStream,mime?{mimeType:mime}:undefined),chunks=[];
+    const captured=new Promise((resolve,reject)=>{recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};recorder.onerror=()=>reject(new Error('Could not capture audio from the video.'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}));video.onended=()=>{if(recorder.state!=='inactive')recorder.stop();};});
+    video.ontimeupdate=()=>{const pct=2+Math.min(1,video.currentTime/video.duration)*5;setAudioProgress(pct);$('audioStatus').textContent=`Extracting video audio… ${Math.floor(video.currentTime)} / ${Math.ceil(video.duration)} sec`;};
+    recorder.start(500);try{await video.play();}catch(e){if(recorder.state!=='inactive')recorder.stop();throw new Error('The browser blocked video playback. Press Create square video again and allow local media playback.');}const audioBlob=await captured;if(!audioBlob.size)throw new Error('The video audio track was empty.');
+    setAudioProgress(7);$('audioStatus').textContent='Decoding extracted audio…';return await audioContext.decodeAudioData(await audioBlob.arrayBuffer());
+  }finally{video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);}
+}audioFile.addEventListener('change',()=>setAudioFile(audioFile.files?.[0]||null));const audioDrop=$('audioDrop');audioDrop.addEventListener('dragover',event=>{event.preventDefault();audioDrop.classList.add('dragover');});audioDrop.addEventListener('dragleave',()=>audioDrop.classList.remove('dragover'));audioDrop.addEventListener('drop',event=>{event.preventDefault();audioDrop.classList.remove('dragover');setAudioFile(Array.from(event.dataTransfer.files||[]).find(playableUpload)||null);});function monoFromChannels(channels,length){const count=channels.length;if(!count)return new Float32Array(0);const out=new Float32Array(length);for(const channel of channels)for(let i=0;i<length;i++)out[i]+=channel[i]/count;return out;}
 function estimatePitch(data,sampleRate){const factor=Math.max(1,Math.floor(sampleRate/11025)),n=Math.floor(data.length/factor);if(n<256)return 0;const x=new Float32Array(n);let mean=0;for(let i=0;i<n;i++){x[i]=data[i*factor];mean+=x[i];}mean/=n;for(let i=0;i<n;i++)x[i]-=mean;const sr=sampleRate/factor,minLag=Math.max(2,Math.floor(sr/1000)),maxLag=Math.min(Math.floor(sr/65),Math.floor(n/3)),half=Math.min(n-maxLag,768),cmnd=new Float32Array(maxLag+1);let cumulative=0;for(let lag=1;lag<=maxLag;lag++){let sum=0;for(let i=0;i<half;i+=3){const d=x[i]-x[i+lag];sum+=d*d;}cumulative+=sum;cmnd[lag]=cumulative?sum*lag/cumulative:1;}let candidate=0;for(let lag=minLag;lag<=maxLag;lag++)if(cmnd[lag]<.18){while(lag<maxLag&&cmnd[lag+1]<cmnd[lag])lag++;candidate=lag;break;}if(!candidate){let best=1;for(let lag=minLag;lag<=maxLag;lag++)if(cmnd[lag]<best){best=cmnd[lag];candidate=lag;}if(best>.38)return 0;}const a=cmnd[candidate-1]||cmnd[candidate],b=cmnd[candidate],c=cmnd[candidate+1]||b,den=2*a-4*b+2*c,offset=Math.abs(den)>1e-9?Math.max(-.5,Math.min(.5,(a-c)/den)):0;return sr/(candidate+offset);}
 function encodeWav(samples,sampleRate){const buffer=new ArrayBuffer(44+samples.length*2),view=new DataView(buffer);const write=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i));};write(0,'RIFF');view.setUint32(4,36+samples.length*2,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,samples.length*2,true);for(let i=0;i<samples.length;i++)view.setInt16(44+i*2,Math.max(-1,Math.min(1,samples[i]))*32767,true);return new Blob([buffer],{type:'audio/wav'});}
 synthButton.addEventListener('click',async()=>{
   if(!audioBytes)return;
   synthButton.disabled=true;$('audioStatus').textContent='Analyzing the lead melody…';setAudioProgress(2,'Loading audio');let ctx;
   try{
-    ctx=new AudioContext();const decoded=await ctx.decodeAudioData(await audioBytes.arrayBuffer());
+    ctx=new AudioContext();const decoded=audioBytes.type.startsWith('video/')?await decodeVideoAudio(audioBytes,ctx):await ctx.decodeAudioData(await audioBytes.arrayBuffer());
     const [instrument,voiceBuffer]=await Promise.all([ctx.decodeAudioData(builtinSampleBytes()),ctx.decodeAudioData(builtinVoiceBytes()).catch(()=>null)]);
     setAudioProgress(6,'Analyzing melody');const channels=Array.from({length:decoded.numberOfChannels},(_,ch)=>new Float32Array(decoded.getChannelData(ch))),mono=monoFromChannels(channels,decoded.length);
     const rate=22050,hop=.08,frame=Math.max(1024,Math.floor(decoded.sampleRate*.08)),step=Math.max(1,Math.floor(decoded.sampleRate*hop)),frames=Math.ceil(mono.length/step),levels=[],pitches=[];
