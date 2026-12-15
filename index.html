@@ -931,7 +931,10 @@ function applySharedSceneTexture(ctx,seed=1){
   for(let i=0;i<d.length;i+=4){state=(state*1664525+1013904223)>>>0;const n=((state>>>24)/255-.5)*11;d[i]=128+n;d[i+1]=128+n;d[i+2]=128+n;d[i+3]=Math.min(22,Math.abs(n)*1.8);}
   octx.putImageData(im,0,0);ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.34;ctx.drawImage(overlay,0,0);ctx.restore();
 }
-function addImageWatermark(canvas){const ctx=canvas.getContext('2d'),scale=Math.min(canvas.width,canvas.height)/300;ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(-.48);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`800 ${38*scale}px Arial,sans-serif`;ctx.lineWidth=1.5*scale;ctx.strokeStyle='rgba(255,255,255,.22)';ctx.fillStyle='rgba(20,18,8,.14)';ctx.strokeText('MĄDRATOOLS',0,0);ctx.fillText('MĄDRATOOLS',0,0);ctx.restore();}
+let madraLogoPromise=null;
+function loadMadraLogo(){if(!madraLogoPromise)madraLogoPromise=new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=MADRATOOLS_LOGO;});return madraLogoPromise;}
+function drawMadraWatermark(ctx,width,height,logo,opacity=.55){const margin=Math.max(9,Math.min(width,height)*.035),logoWidth=Math.min(width*.42,height*.58*(logo?.naturalWidth/Math.max(1,logo?.naturalHeight)||4.4)),logoHeight=logoWidth/(logo?.naturalWidth/Math.max(1,logo?.naturalHeight)||4.4),fontSize=Math.max(11,Math.min(34,Math.min(width,height)*.06)),gap=Math.max(3,fontSize*.18),blockHeight=fontSize+gap+logoHeight,x=margin,y=height-margin-blockHeight;let luminance=255;try{const sample=ctx.getImageData(Math.round(x),Math.round(Math.max(0,y)),1,1).data;luminance=(sample[0]*.299+sample[1]*.587+sample[2]*.114);}catch{}ctx.save();ctx.globalAlpha=opacity;ctx.textAlign='left';ctx.textBaseline='top';ctx.font='600 '+fontSize+'px Arial,sans-serif';ctx.fillStyle=luminance<145?'#fff':'#171717';ctx.shadowColor=luminance<145?'rgba(0,0,0,.72)':'rgba(255,255,255,.8)';ctx.shadowBlur=Math.max(2,fontSize*.16);ctx.fillText('Made with',x,y);if(logo){ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=Math.max(2,fontSize*.2);ctx.drawImage(logo,x,y+fontSize+gap,logoWidth,logoHeight);}ctx.restore();}
+async function addImageWatermark(canvas){let logo=null;try{logo=await loadMadraLogo();}catch(error){console.warn('MądraTools watermark logo could not be loaded.',error);}drawMadraWatermark(canvas.getContext('2d'),canvas.width,canvas.height,logo,.55);}
 function applyPromptEffects(canvas,brief,promptText){
   const ctx=canvas.getContext('2d'),n=norm(promptText),colorRgb={'ginger orange':[222,126,49],black:[35,37,42],white:[243,241,231],gray:[119,125,133],brown:[123,83,55],yellow:[228,187,54],blue:[66,128,196],red:[190,63,59],green:[69,145,86],pink:[213,123,166]};
   const wanted=(brief?.colors||[]).find(c=>colorRgb[c]);if(wanted){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=['black','white'].includes(wanted)?.06:.11;ctx.fillStyle=`rgb(${colorRgb[wanted].join(',')})`;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
@@ -977,41 +980,21 @@ function dimensionsForAspectRatio(ratio){const sizes={'1:1':[900,900],'16:9':[96
 function fitImagePreview(width,height){const preview=$('preview'),ratio=width/height,maxWidth=Math.min(560,window.innerWidth*.72),maxHeight=window.innerHeight*.66,displayWidth=Math.min(maxWidth,maxHeight*ratio);preview.style.width=`${Math.max(80,displayWidth)}px`;preview.style.setProperty('--image-aspect',`${width}/${height}`);}
 window.addEventListener('resize',()=>{const canvas=$('finalCanvas');if(canvas&&!canvas.hidden&&canvas.width&&canvas.height)fitImagePreview(canvas.width,canvas.height);});
 async function paintUnifiedScene(ctx,backgroundCanvas,subjectCutout,extraCanvases=[],seed=1,plan={}){
-  const w=ctx.canvas.width,h=ctx.canvas.height,sampleW=300,sampleH=Math.max(1,Math.round(sampleW*h/w)),small=document.createElement('canvas');small.width=sampleW;small.height=sampleH;
-  let state=(seed>>>0)||1;const rand=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296;};
-  const sm=small.getContext('2d',{willReadFrequently:true});drawCoverRandom(sm,backgroundCanvas,sampleW,sampleH,1.04,rand()<.5,(rand()-.5)*.12,(rand()-.5)*.12);
-  const pixels=sm.getImageData(0,0,sampleW,sampleH),data=pixels.data;
-  for(let i=0;i<data.length;i+=4){for(let c=0;c<3;c++)data[i+c]=Math.round(data[i+c]/18)*18;data[i+3]=255;}
-  sm.putImageData(pixels,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter='blur(.18px)';ctx.drawImage(small,0,0,w,h);ctx.filter='none';
-  const colorAt=(x,y)=>{const i=(Math.max(0,Math.min(sampleH-1,y))*sampleW+Math.max(0,Math.min(sampleW-1,x)))*4;return[data[i],data[i+1],data[i+2]];};
-  // Soft, overlapping directional strokes glaze the full background; the source remains underneath so no dotted gaps show through.
-  ctx.save();ctx.lineCap='round';
-  for(let gy=3;gy<sampleH-3;gy+=7){for(let gx=3;gx<sampleW-3;gx+=7){const c=colorAt(gx,gy),dx=colorAt(gx+2,gy)[0]-colorAt(gx-2,gy)[0],dy=colorAt(gx,gy+2)[0]-colorAt(gx,gy-2)[0],angle=Math.atan2(dy,dx)+Math.PI/2+(rand()-.5)*.45,len=(3+rand()*3)*w/sampleW,px=gx*w/sampleW,py=gy*h/sampleH;ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${.07+rand()*.1})`;ctx.lineWidth=(1.2+rand()*1.5)*w/sampleW;ctx.beginPath();ctx.moveTo(px-Math.cos(angle)*len/2,py-Math.sin(angle)*len/2);ctx.lineTo(px+Math.cos(angle)*len/2,py+Math.sin(angle)*len/2);ctx.stroke();}if(gy%70===3)await new Promise(resolve=>requestAnimationFrame(resolve));}
-  ctx.restore();
-  const paintLayers=Array.isArray(plan.subjectLayers)?plan.subjectLayers.map((layer)=>({cutout:layer.cutout,...layer})).filter(layer=>layer.cutout):subjectCutout?[{cutout:subjectCutout}]:[];
-  for(const layer of paintLayers){
-    const layerPlan={...plan,...layer};const layerCutout=layer.cutout;
-    const recolored=layerPlan.subjectColorCanvas||layerCutout,guide=document.createElement('canvas');guide.width=120;guide.height=120;
-    const gc=guide.getContext('2d',{willReadFrequently:true}),fit=Math.min(84/recolored.width,88/recolored.height),sw=recolored.width*fit,sh=recolored.height*fit;
-    gc.drawImage(recolored,(120-sw)/2,98-sh,sw,sh);const gd=gc.getImageData(0,0,120,120).data;
-    const subjectScale=Number(layerPlan.scale??.62);let unit=(Math.min(w,h)/300)*2.25*subjectScale;unit=Math.min(unit,w*.84/sw,h*.78/sh);const silhouetteW=sw*unit,silhouetteH=sh*unit,xCenter=Math.max(silhouetteW/2+w*.04,Math.min(w-silhouetteW/2-w*.04,w*Math.max(.12,Math.min(.88,Number(layerPlan.x??.5))))),bottom=Math.max(silhouetteH+h*.04,Math.min(h*.94,h*Math.max(.2,Math.min(.9,Number(layerPlan.bottom??.82)))));
-    ctx.save();ctx.lineCap='round';
-    // Overlapping tapered strokes follow the mask silhouette and blend its color into the scene.
-    for(let y=0;y<120;y+=2){for(let x=0;x<120;x+=2){
-      const i=(y*120+x)*4,a=gd[i+3];if(a<48)continue;
-      const c=[gd[i],gd[i+1],gd[i+2]],px=xCenter+(x-60)*unit,py=bottom+(y-98)*unit;
-      if(px<0||px>w||py<0||py>h)continue;
-      const gx=(x<119?gd[i+4]:gd[i])-(x>0?gd[i-4]:gd[i]),gy=(y<119?gd[i+120*4]:gd[i])-(y>0?gd[i-120*4]:gd[i]);
-      const angle=Math.atan2(gy,gx)+Math.PI/2+(rand()-.5)*.16,len=unit*(1.7+rand()*.35);
-      ctx.globalAlpha=Math.min(.82,(a/255)*.78);ctx.strokeStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.lineWidth=unit*(1.45+rand()*.25);ctx.beginPath();ctx.moveTo(px-Math.cos(angle)*len/2,py-Math.sin(angle)*len/2);ctx.lineTo(px+Math.cos(angle)*len/2,py+Math.sin(angle)*len/2);ctx.stroke();
-    }if(y%12===10)await new Promise(resolve=>requestAnimationFrame(resolve));}
-    ctx.restore();
+  const w=ctx.canvas.width,h=ctx.canvas.height,workScale=Math.min(1,240/Math.max(w,h)),pw=Math.max(100,Math.round(w*workScale)),ph=Math.max(100,Math.round(h*workScale)),work=document.createElement('canvas');work.width=pw;work.height=ph;
+  const workCtx=work.getContext('2d',{willReadFrequently:true});drawCoverRandom(workCtx,backgroundCanvas,pw,ph,1.015,false,0,0);
+  const layers=Array.isArray(plan.subjectLayers)?plan.subjectLayers.map(layer=>({...layer,cutout:layer.cutout})).filter(layer=>layer.cutout):subjectCutout?[{cutout:subjectCutout}]:[],count=layers.length;
+  for(let index=0;index<count;index++){
+    const layer=layers[index],image=layer.subjectColorCanvas||layer.cutout,limitW=count===1?pw*.78:pw/(count+.9),limitH=ph*.76,fit=Math.min(limitW/image.width,limitH/image.height),scaleFactor=Math.max(.82,Math.min(1.05,.68+(Number(layer.scale)||.62)*.42)),dw=image.width*fit*scaleFactor,dh=image.height*fit*scaleFactor,desiredX=pw*Math.max(.12,Math.min(.88,Number(layer.x)||.5)),desiredBottom=ph*Math.max(.2,Math.min(.9,Number(layer.bottom)||.82)),x=Math.max(0,Math.min(pw-dw,desiredX-dw/2)),y=Math.max(0,Math.min(ph-dh,desiredBottom-dh));
+    workCtx.save();workCtx.globalAlpha=.26;workCtx.shadowColor='rgba(12,18,26,.42)';workCtx.shadowBlur=Math.max(2,pw/48);workCtx.shadowOffsetY=Math.max(1,ph/120);workCtx.drawImage(image,x,y,dw,dh);workCtx.restore();
+    workCtx.save();workCtx.globalAlpha=.97;workCtx.drawImage(image,x,y,dw,dh);workCtx.restore();
+    if(index%2===1)await new Promise(resolve=>requestAnimationFrame(resolve));
   }
-  if(extraCanvases.length){
-    const palette=[];
-    for(const image of extraCanvases.slice(0,2)){const sample=document.createElement('canvas');sample.width=8;sample.height=8;const sc=sample.getContext('2d',{willReadFrequently:true});sc.drawImage(image,0,0,8,8);const sd=sc.getImageData(0,0,8,8).data;for(let n=0;n<8;n++){const i=Math.floor(rand()*64)*4;palette.push([sd[i],sd[i+1],sd[i+2]]);}}
-    if(palette.length){const color=palette[Math.floor(rand()*palette.length)],wash=ctx.createRadialGradient(w*.5,h*.55,Math.min(w,h)*.08,w*.5,h*.55,Math.max(w,h)*.65);wash.addColorStop(0,`rgba(${color[0]},${color[1]},${color[2]},.09)`);wash.addColorStop(1,'rgba(0,0,0,0)');ctx.save();ctx.globalCompositeOperation='soft-light';ctx.fillStyle=wash;ctx.fillRect(0,0,w,h);ctx.restore();}
-  }
+  const pixels=workCtx.getImageData(0,0,pw,ph),data=pixels.data,step=16;
+  for(let i=0;i<data.length;i+=4){for(let c=0;c<3;c++){const quantized=Math.round(data[i+c]/step)*step;data[i+c]=Math.max(0,Math.min(255,Math.round(data[i+c]*.78+quantized*.22)));}}
+  workCtx.putImageData(pixels,0,0);
+  if(extraCanvases.length){let color=[0,0,0],samples=0;for(const image of extraCanvases.slice(0,2)){const sample=document.createElement('canvas');sample.width=8;sample.height=8;const sc=sample.getContext('2d',{willReadFrequently:true});sc.drawImage(image,0,0,8,8);const sd=sc.getImageData(0,0,8,8).data;for(let i=0;i<sd.length;i+=4){color[0]+=sd[i];color[1]+=sd[i+1];color[2]+=sd[i+2];samples++;}}if(samples){color=color.map(value=>Math.round(value/samples));const wash=workCtx.createRadialGradient(pw*.5,ph*.56,Math.min(pw,ph)*.05,pw*.5,ph*.56,Math.max(pw,ph)*.7);wash.addColorStop(0,'rgba('+color.join(',')+',.07)');wash.addColorStop(1,'rgba(0,0,0,0)');workCtx.save();workCtx.globalCompositeOperation='soft-light';workCtx.fillStyle=wash;workCtx.fillRect(0,0,pw,ph);workCtx.restore();}}
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter='blur(.35px) saturate(1.04) contrast(1.02)';ctx.drawImage(work,0,0,w,h);ctx.filter='none';ctx.restore();
+  await new Promise(resolve=>requestAnimationFrame(resolve));
 }async function composeImage(size,background,subject,epoch=progressEpoch,stylePreset=pickVisualStyle(),composition=pickComposition(),learnedExamples=[],options={}){
   const modelVersion=options.modelVersion||'1.0',promptText=options.promptText||'';
   const dimensions=modelVersion==='1.1'?dimensionsForAspectRatio(options.imageAnalysis?.aspectRatio):{width:300,height:300},canvas=document.createElement('canvas');canvas.width=dimensions.width;canvas.height=dimensions.height;
@@ -1023,7 +1006,7 @@ async function paintUnifiedScene(ctx,backgroundCanvas,subjectCutout,extraCanvase
     const extras=await Promise.all(textureAssets.map(item=>makeImageFromBlob(item.blob).catch(()=>null)));
     const paintBrief=[promptText,options.imageAnalysis?.visualBrief].filter(Boolean).join('. ');const plan=scenePlanFromPrompt(paintBrief,subject.caption,composition);const allSubjects=[subject,...(options.subjects||[])].slice(0,5),count=allSubjects.length,positions=count===1?[composition.x??.5]:Array.from({length:count},(_,i)=>.16+i*(.68/(count-1))),placements=Array.isArray(options.imageAnalysis?.subjectLayout)?options.imageAnalysis.subjectLayout:[];plan.subjectLayers=allSubjects.map((item,index)=>{const placement=placements.find(slot=>norm(slot.subjectName)===norm(item.en))||placements[index],fallback=count===1?scenePlanFromPrompt(paintBrief,item.caption,composition):{x:positions[index],bottom:.84,scale:count===2?.62:count===3?.52:.43},slot=placement?{x:placement.x,bottom:placement.bottom,scale:placement.scale}:fallback;return{cutout:item.cutout,x:slot.x,bottom:slot.bottom,scale:slot.scale,subjectColorCanvas:recolorPromptSubject(item.cutout,paintBrief,options.brief)};});await paintUnifiedScene(ctx,source,subject.cutout,extras.filter(Boolean),Math.floor(Math.random()*0x7fffffff),plan);
     source.close?.();extras.forEach(image=>image?.close?.());
-    applyQuickPaintStyle(canvas,stylePreset);applyPromptEffects(canvas,options.brief,paintBrief);applyTrainingPalette(canvas,learnedExamples);addImageWatermark(canvas);
+    applyQuickPaintStyle(canvas,stylePreset);applyPromptEffects(canvas,options.brief,paintBrief);applyTrainingPalette(canvas,learnedExamples);await addImageWatermark(canvas);
     updateStage('Finishing painted scene…',98,epoch);return canvas;
   }
   const bg=await makeImageFromBlob(background.blob);
@@ -1063,7 +1046,7 @@ async function paintUnifiedScene(ctx,backgroundCanvas,subjectCutout,extraCanvase
   applySharedSceneTexture(ctx,Math.floor(Math.random()*0x7fffffff));
   updateStage('Finishing…',98,epoch);
   // Wspólna analiza Oklab, posterizacja i wygładzanie wiążą tło i obiekt w jedną estetykę.
-  stylizeWithColorAnalysis(canvas,stylePreset);if(modelVersion==="1.1")applyPromptEffects(canvas,options.brief,promptText);applyTrainingPalette(canvas,learnedExamples);addImageWatermark(canvas);
+  stylizeWithColorAnalysis(canvas,stylePreset);if(modelVersion==="1.1")applyPromptEffects(canvas,options.brief,promptText);applyTrainingPalette(canvas,learnedExamples);await addImageWatermark(canvas);
   return canvas;
 }
 
@@ -1144,13 +1127,13 @@ async function exportJedynusVideo(audioBuffer,filename,pitches,levels){
   videoDownload.hidden=true;$('audioStatus').textContent='Building square video…';
   try{
     const title=filename.replace(/\.[^.]+$/,'')||'Mądra Jedynus';
-    const frames=await Promise.all(JEDYNUS_COSTUMES.map(src=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=src;})));
+    const frames=await Promise.all(JEDYNUS_COSTUMES.map(src=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=src;}))),logo=await loadMadraLogo().catch(error=>{console.warn('MądraTools video watermark logo could not be loaded.',error);return null;});
     const {Output,WebMOutputFormat,BufferTarget,CanvasSource,AudioBufferSource,Quality}=await import('https://esm.sh/mediabunny');
     const canvas=document.createElement('canvas');canvas.width=720;canvas.height=720;const paint=canvas.getContext('2d');
     const target=new BufferTarget();const output=new Output({format:new WebMOutputFormat(),target});
     const fps=12,videoSource=new CanvasSource(canvas,{codec:'vp8',quality:new Quality({bitrate:1800000})}),audioSource=new AudioBufferSource({codec:'opus',quality:new Quality({bitrate:128000})});
     output.addVideoTrack(videoSource,{frameRate:fps});output.addAudioTrack(audioSource);await output.start();await audioSource.add(audioBuffer);audioSource.close();
-    const drawFrame=(mouth)=>{paint.fillStyle='#fff';paint.fillRect(0,0,720,720);paint.fillStyle='#171717';paint.textAlign='center';paint.textBaseline='top';paint.font='600 25px Arial,sans-serif';let label=title;while(paint.measureText(label).width>650&&label.length>4)label=label.slice(0,-2)+'…';paint.fillText(label,360,34,660);paint.drawImage(frames[mouth],180,136,360,420);paint.fillStyle='rgba(20,20,20,.75)';paint.font='700 18px Arial,sans-serif';paint.textBaseline='bottom';paint.fillText('GENERATED WITH MĄDRATOOLS',360,690);};
+    const drawFrame=(mouth)=>{paint.fillStyle='#fff';paint.fillRect(0,0,720,720);paint.fillStyle='#171717';paint.textAlign='center';paint.textBaseline='top';paint.font='600 25px Arial,sans-serif';let label=title;while(paint.measureText(label).width>650&&label.length>4)label=label.slice(0,-2)+'…';paint.fillText(label,360,34,660);paint.drawImage(frames[mouth],180,136,360,420);drawMadraWatermark(paint,720,720,logo,.55);};
     const duration=audioBuffer.duration,frameCount=Math.max(1,Math.ceil(duration*fps)),hop=.08;
     for(let i=0;i<frameCount;i++){
       const time=i/fps,k=Math.min(levels.length-1,Math.floor(time/hop)),pitch=pitches[k]||0,energy=levels[k]||0;
