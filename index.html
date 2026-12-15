@@ -146,7 +146,24 @@ body[data-theme="dark"] .theme-announcement{position:absolute;left:50%;bottom:18
 body[data-theme="dark"] .theme-announcement:hover{background:#ffda4b}
 .theme-announcement{border:1px solid #d5ad16;border-radius:12px;background:#f4c51e;color:#29210b;font-size:16px;font-weight:700;cursor:pointer}
 .home-main{position:relative;padding-bottom:90px}
-@media(max-width:720px){body[data-theme="dark"] .image-main .sidebar{grid-template-columns:minmax(0,1fr) 145px;padding:10px;gap:8px;margin:0 8px}body[data-theme="dark"] .image-main .generation-model-row{grid-template-columns:minmax(0,1fr) 130px}body[data-theme="dark"] .image-main #promptForm{grid-column:1;grid-row:1/5}body[data-theme="dark"] .audio-main,body[data-theme="dark"] .music-main,body[data-theme="dark"] .code-main{grid-template-rows:minmax(0,1fr) auto;padding-bottom:10px}body[data-theme="dark"] .audio-main .sidebar,body[data-theme="dark"] .music-main .sidebar,body[data-theme="dark"] .code-main .sidebar{min-height:170px;margin:0 8px;padding:10px}body[data-theme="dark"] .audio-main #synthesize,body[data-theme="dark"] .music-main #generateMusic,body[data-theme="dark"] .code-main #generateHtml{min-width:150px}body[data-theme="dark"] .theme-announcement{bottom:12px;font-size:15px}}</style>
+@media(max-width:720px){body[data-theme="dark"] .image-main .sidebar{grid-template-columns:minmax(0,1fr) 145px;padding:10px;gap:8px;margin:0 8px}body[data-theme="dark"] .image-main .generation-model-row{grid-template-columns:minmax(0,1fr) 130px}body[data-theme="dark"] .image-main #promptForm{grid-column:1;grid-row:1/5}body[data-theme="dark"] .audio-main,body[data-theme="dark"] .music-main,body[data-theme="dark"] .code-main{grid-template-rows:minmax(0,1fr) auto;padding-bottom:10px}body[data-theme="dark"] .audio-main .sidebar,body[data-theme="dark"] .music-main .sidebar,body[data-theme="dark"] .code-main .sidebar{min-height:170px;margin:0 8px;padding:10px}body[data-theme="dark"] .audio-main #synthesize,body[data-theme="dark"] .music-main #generateMusic,body[data-theme="dark"] .code-main #generateHtml{min-width:150px}body[data-theme="dark"] .theme-announcement{bottom:12px;font-size:15px}}
+/* Higher contrast for Dark dialogs and more compact synth controls */
+body[data-theme="dark"] .training-modal,body[data-theme="dark"] .rating-dialog{background:#121720;color:#edf1f7;border:1px solid #303a49;box-shadow:0 24px 80px #000b}
+body[data-theme="dark"] .training-modal>p,body[data-theme="dark"] .rating-intro{color:#b6c0cf;line-height:1.55}
+body[data-theme="dark"] .training-modal .training-subject-warning{margin:14px 0;padding:14px 16px;border:1px solid #80662b;border-left:4px solid #e6bd4b;border-radius:10px;background:#302817;color:#f5dfa4;font-size:13px;font-weight:700;line-height:1.45;text-align:left}
+body[data-theme="dark"] .training-modal .media-drop{min-height:86px;padding:16px;border:1px dashed #465366;border-radius:11px;background:#19212c;color:#eef2f8}
+body[data-theme="dark"] .training-modal .media-drop:hover{background:#202b39;border-color:#7889a1}
+body[data-theme="dark"] .training-modal .media-drop small,body[data-theme="dark"] #trainingDescriptionCount{color:#aeb8c7}
+body[data-theme="dark"] .training-modal textarea{min-height:100px;border:1px solid #364253;border-radius:10px;background:#0d1219;color:#eef2f8}
+body[data-theme="dark"] .training-modal .training-warning{padding:12px 14px;border:1px solid #695622;border-left:4px solid #d5ad38;border-radius:8px;background:#292314;color:#e4d29a;line-height:1.5}
+body[data-theme="dark"] .training-modal .training-consent{color:#d8dee8}
+body[data-theme="dark"] .training-modal .training-submit{background:#e8edf5!important;color:#141820!important;border:0!important;border-radius:10px;font-weight:700}
+body[data-theme="dark"] .training-modal .training-status{color:#c2ccda;font-size:12px}
+body[data-theme="dark"] .rating-dialog .rating-actions button{border-radius:9px}
+body[data-theme="dark"] .audio-main .sidebar{min-height:135px}
+body[data-theme="dark"] .audio-main #audioDrop{min-height:72px;max-height:88px;padding:12px}
+body[data-theme="dark"] .audio-main #synthesize{margin-top:4px;align-self:flex-end}
+body[data-theme="dark"] .code-main #generateHtml{align-self:flex-start;margin-top:8px}</style>
 </head>
 <body>
 
@@ -173,8 +190,8 @@ body[data-theme="dark"] .theme-announcement:hover{background:#ffda4b}
           <button class="generate" id="generate" type="submit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg><span>Generate</span></button>
         </div>
       </form>
-            <div class="status" id="status" role="status" aria-live="polite">Ready.</div>
-      <div class="progress-info" id="progressInfo" hidden><span id="progressPercent">0%</span><span id="generationTime" title="Elapsed generation time">0:00</span></div><div class="progress-wrap" id="progressWrap" hidden><div class="progress" id="progress"></div></div>
+            <div class="status" id="status" role="status" aria-live="polite">Waiting for prompt</div>
+      <div class="progress-info" id="progressInfo"><span id="progressPercent">0%</span><span id="generationTime" title="Elapsed generation time">0s</span></div><div class="progress-wrap" id="progressWrap"><div class="progress" id="progress"></div></div>
     </section>
     <section class="output" aria-label="Result">
       <div class="output-head"><span>Result</span><div class="actions"><button class="download" id="copyImage" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy</button><button class="download" id="download" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download PNG</button></div></div>
@@ -199,6 +216,7 @@ let activeUrls = [];
 let currentGeneration = null;
 const FEEDBACK_KEY = 'generatorPreferenceMemoryV2';
 const feedbackMemory = loadFeedbackMemory();
+const remoteRatingWeights={background:{},main:{},removal:{}};
 const VISUAL_STYLES = [
   {id:'soft-film',name:'soft-film',sat:.94,contrast:1.04,warm:7,cool:-2,mix:.56,levels:28,grain:2.5,edge:.62},
   {id:'storybook',name:'storybook',sat:1.16,contrast:1.08,warm:4,cool:0,mix:.68,levels:18,grain:4.2,edge:.78},
@@ -330,7 +348,7 @@ function setStatus(message,kind=''){$('status').textContent=message;$('status').
 function resetProgress(){
   if(generationTimer){clearInterval(generationTimer);generationTimer=null;}
   progressEpoch++;progressFloor=0;modelsLoading=true;generationStartedAt=0;
-  $('progressInfo').hidden=true;$('progressWrap').hidden=true;$('progress').style.width='0%';$('progressPercent').textContent='0%';$('generationTime').textContent='0:00';
+  $('progress').style.width='0%';$('progressPercent').textContent='0%';$('generationTime').textContent='0s';
   return progressEpoch;
 }
 function renderGenerationTime(){if(!generationStartedAt)return;const seconds=Math.floor((performance.now()-generationStartedAt)/1000);$('generationTime').textContent=`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;}
@@ -421,11 +439,13 @@ function pickVisualStyle(){const choices=VISUAL_STYLES.filter(s=>s.id!==lastVisu
 function pickComposition(){const choices=COMPOSITIONS.filter(c=>c.id!==lastCompositionId),selected=chooseWeighted(choices,c=>preferenceBonus([`layout:${c.id}`])+Math.random()*.9);lastCompositionId=selected.id;return selected;}
 const ratingDraft={background:0,main:0,removal:0};
 function categoryRatingFeatureBonus(kind,features){let total=0,count=0;for(const feature of features||[]){const value=Number(feedbackMemory.weights[`rating:${kind}:${feature}`]||0);total+=Math.max(-3,Math.min(3,value));count++;}return count?total/Math.max(1,Math.sqrt(count)):0;}
-function assetRatingBonus(kind,id){return Math.max(-3,Math.min(3,Number(feedbackMemory.weights[`rating:${kind}:source:${String(id||'')}`]||0)));}
+function assetRatingBonus(kind,id){const source=String(id||''),local=Number(feedbackMemory.weights[`rating:${kind}:source:${source}`]||0),shared=Number(remoteRatingWeights[kind]?.[source]||0);return Math.max(-3,Math.min(3,local+shared));}
 function renderRatingStars(){document.querySelectorAll('[data-rating-category]').forEach(group=>{const kind=group.dataset.ratingCategory,value=ratingDraft[kind],stars=group.querySelector('.stars');stars.replaceChildren();for(let n=1;n<=5;n++){const button=document.createElement('button');button.type='button';button.className='star';button.textContent='★';button.setAttribute('aria-label',`${n} of 5 stars`);button.setAttribute('aria-pressed',String(n<=value));button.addEventListener('click',()=>{ratingDraft[kind]=n;renderRatingStars();});stars.append(button);}});$('saveRating').disabled=Object.values(ratingDraft).some(value=>value<1);}
 function openRatingDialog(){if(!currentGeneration)return;const saved=currentGeneration.rating||{};ratingDraft.background=saved.background||0;ratingDraft.main=saved.main||0;ratingDraft.removal=saved.removal||0;renderRatingStars();$('ratingDialog').showModal();}
-function saveCategoryRating(){if(!currentGeneration||Object.values(ratingDraft).some(value=>value<1))return;const values={...ratingDraft},categories=currentGeneration.categories||{};for(const kind of ['background','main','removal']){const delta=(values[kind]-3)*.42,features=categories[kind]?.features||[],sourceId=categories[kind]?.id;for(const feature of features.slice(0,35)){const key=`rating:${kind}:${feature}`;feedbackMemory.weights[key]=Math.max(-6,Math.min(6,(Number(feedbackMemory.weights[key])||0)+delta));}if(sourceId){const key=`rating:${kind}:source:${String(sourceId)}`;feedbackMemory.weights[key]=Math.max(-8,Math.min(8,(Number(feedbackMemory.weights[key])||0)+delta*1.6));}}
-  const saved={...values,at:Date.now(),ids:currentGeneration.ids||[],categories:Object.fromEntries(['background','main','removal'].map(kind=>[kind,(categories[kind]?.features||[]).slice(0,25)]))};feedbackMemory.ratings.push(saved);feedbackMemory.ratings=feedbackMemory.ratings.slice(-300);feedbackMemory.votes.push({ratings:values,at:saved.at,ids:saved.ids});feedbackMemory.votes=feedbackMemory.votes.slice(-300);currentGeneration.rating=values;saveFeedbackMemory();$('ratingDialog').close();$('feedbackNote').textContent='Saved for future generations on this device.';$('openRating').hidden=true;}
+async function saveCategoryRating(){if(!currentGeneration||Object.values(ratingDraft).some(value=>value<1))return;const values={...ratingDraft},categories=currentGeneration.categories||{};for(const kind of ['background','main','removal']){const delta=(values[kind]-3)*.42,features=categories[kind]?.features||[],sourceId=categories[kind]?.id;for(const feature of features.slice(0,35)){const key=`rating:${kind}:${feature}`;feedbackMemory.weights[key]=Math.max(-6,Math.min(6,(Number(feedbackMemory.weights[key])||0)+delta));}if(sourceId){const key=`rating:${kind}:source:${String(sourceId)}`;feedbackMemory.weights[key]=Math.max(-8,Math.min(8,(Number(feedbackMemory.weights[key])||0)+delta*1.6));}}
+  const saved={...values,at:Date.now(),ids:currentGeneration.ids||[],categories:Object.fromEntries(['background','main','removal'].map(kind=>[kind,(categories[kind]?.features||[]).slice(0,25)]))};feedbackMemory.ratings.push(saved);feedbackMemory.ratings=feedbackMemory.ratings.slice(-300);feedbackMemory.votes.push({ratings:values,at:saved.at,ids:saved.ids});feedbackMemory.votes=feedbackMemory.votes.slice(-300);currentGeneration.rating=values;saveFeedbackMemory();$('saveRating').disabled=true;$('feedbackNote').textContent='Saving to Supabase…';
+  const source=(kind)=>{const value=categories[kind]?.id;return value?String(value).slice(0,180):null;};try{const response=await fetch(`${SUPABASE_URL}/rest/v1/image_ratings`,{method:'POST',headers:supabaseHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({background_score:values.background,main_score:values.main,removal_score:values.removal,background_source:source('background'),main_source:source('main'),removal_source:source('removal')})});if(!response.ok)throw new Error(await response.text()||`Supabase save failed (${response.status}).`);await loadRemoteRatingMemory();$('feedbackNote').textContent='Saved to Supabase. Ratings guide future image choices.';}catch(error){console.warn('Rating could not be saved to Supabase.',error);$('feedbackNote').textContent='Supabase save failed. Run the updated SUPABASE-SETUP.sql.';}
+  $('ratingDialog').close();$('openRating').hidden=true;}
 $('openRating').addEventListener('click',openRatingDialog);$('cancelRating').addEventListener('click',()=>$('ratingDialog').close());$('saveRating').addEventListener('click',saveCategoryRating);renderRatingStars();
 
 
@@ -436,6 +456,11 @@ const SUPABASE_TABLE='training_examples';
 let trainingExamples=[],selectedTrainingImage=null,trainingBusy=false;
 const trainingImageInput=$('trainingImage'),trainingDescriptionInput=$('trainingDescription'),trainingConsent=$('trainingConsent'),trainingButton=$('trainExample'),trainingModal=$('trainingModal');
 function supabaseHeaders(extra={}){return{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${SUPABASE_PUBLISHABLE_KEY}`,...extra};}
+async function loadRemoteRatingMemory(){
+  try{const response=await fetch(`${SUPABASE_URL}/rest/v1/image_ratings?select=background_score,main_score,removal_score,background_source,main_source,removal_source&order=created_at.desc&limit=500`,{headers:supabaseHeaders({Accept:'application/json'}),signal:AbortSignal.timeout(5000)});if(!response.ok)return;const rows=await response.json();for(const kind of ['background','main','removal']){const scores=new Map();for(const row of rows){const source=row[`${kind}_source`],score=Number(row[`${kind}_score`]);if(!source||!Number.isFinite(score))continue;const current=scores.get(source)||{sum:0,count:0};current.sum+=score-3;current.count++;scores.set(source,current);}remoteRatingWeights[kind]={};for(const [source,data] of scores)remoteRatingWeights[kind][source]=Math.max(-2.2,Math.min(2.2,(data.sum/data.count)*1.1));}}
+  catch(error){console.info('Shared rating memory is not available yet.',error);}
+}
+const globalRatingReady=loadRemoteRatingMemory();
 function supabaseErrorMessage(body,fallback){try{const data=JSON.parse(body);return data.message||data.error_description||data.error||fallback;}catch{return body||fallback;}}
 async function loadTrainingExamples(){try{const response=await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id,description,palette,image_path,created_at&order=created_at.desc&limit=250`,{headers:supabaseHeaders({Accept:'application/json'})});if(!response.ok)throw new Error(supabaseErrorMessage(await response.text(),'Could not load saved examples.'));const rows=await response.json();trainingExamples=rows.map(row=>({id:row.id,description:row.description,tokens:featureTokens(row.description),palette:row.palette,storagePath:row.image_path,createdAt:Date.parse(row.created_at)||0}));$('trainingStatus').textContent=`${trainingExamples.length} saved example${trainingExamples.length===1?'':'s'} ready.`;}catch(error){console.warn('Supabase examples could not be loaded:',error);$('trainingStatus').textContent='Examples unavailable. Run the Supabase setup SQL, then reload.';}}
 const trainingExamplesReady=loadTrainingExamples();
