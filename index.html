@@ -1747,8 +1747,7 @@ async function runSeedVcSynthesis(){
     if(referenceBuffer.duration<1)throw Error('The built-in Mądra Jedynus voice sample is shorter than one second.');
     setAudioProgress(12,'Connecting to Seed-VC');$('audioStatus').textContent='Connecting to the public Seed-VC Space…';
     const{Client,handle_file}=await import('https://cdn.jsdelivr.net/npm/@gradio/client@2.8.0/dist/index.min.js');
-    const hfToken=readHfToken(),connectOptions={events:['data','status'],space_status:space=>{if(space?.status==='sleeping'||space?.status==='building')$('audioStatus').textContent='Waking Seed-VC…';}};
-    if(hfToken)connectOptions.token=hfToken;
+    const connectOptions={events:['data','status'],space_status:space=>{if(space?.status==='sleeping'||space?.status==='building')$('audioStatus').textContent='Waking Seed-VC…';}};
     const app=await Client.connect('Plachta/Seed-VC',connectOptions);
     setAudioProgress(18,'Uploading audio');$('audioStatus').textContent='Uploading source audio…';
     const submission=app.submit('/predict',[handle_file(sourceUpload),handle_file(referenceBytes),25,1,.7,true,true,0]);
