@@ -674,7 +674,9 @@ const DETAILS = [
 const STOP = new Set(('i a w na z ze do od pod nad przy po za przed obok oraz jest sa są ma mały mala mała male małe bardzo jak jakby ten ta to te jego jej ich ktory który ktora która ktore które obraz zdjecie zdjęcie the a an in on at of for with by from is are and or this that my your one some very').split(' '));
 
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ').trim()}
-function isModernImageModel(version){return String(version||'1.0')!=='1.0'}
+// Generator 1.0 and 1.1 keep their original single-subject composition path.
+// The newer multi-object painting/search pipeline belongs only to 1.2.
+function isModernImageModel(version){return String(version||'1.0')==='1.2'}
 function containsWord(text, word){const n=norm(text),w=norm(word);return (' '+n+' ').includes(' '+w+' ')}
 const SUBJECT_ALIASES={cat:['cat','kitten','feline','kot','kotek','kotka','kociak'],dog:['dog','puppy','canine','pies','szczeniak'],horse:['horse','pony','foal','kon','kucyk'],bird:['bird','parrot','eagle','owl','sparrow','ptak','papuga'],person:['person','people','man','woman','boy','girl','human','czlowiek','kobieta','mezczyzna'],car:['car','automobile','vehicle','samochod','auto'],bicycle:['bicycle','bike','rower'],flower:['flower','rose','tulip','kwiat','roza'],tree:['tree','drzewo'],house:['house','building','dom'],plant:['plant','roslina'],boat:['boat','ship','lodz','statek'],airplane:['airplane','plane','samolot'],ogre:['ogre','shrek','troll'],dragon:['dragon','smok'],robot:['robot','android']};
 function subjectClass(value){const n=norm(value);for(const[id,words]of Object.entries(SUBJECT_ALIASES))if(words.some(word=>containsWord(n,word)))return id;return '';}
@@ -1358,7 +1360,7 @@ async function paintUnifiedScene(ctx,backgroundCanvas,subjectCutout,extraCanvase
   const modelVersion=options.modelVersion||'1.0',promptText=options.promptText||'';
   const dimensions=isModernImageModel(modelVersion)?dimensionsForAspectRatio(options.imageAnalysis?.aspectRatio):{width:300,height:300},canvas=document.createElement('canvas');canvas.width=dimensions.width;canvas.height=dimensions.height;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  if(isModernImageModel(modelVersion)||options.subjects?.length){
+  if(isModernImageModel(modelVersion)){
     updateStage('Painting the whole scene…',94,epoch);
     const source=await makeImageFromBlob(background.blob);
     const textureAssets=(options.textureAssets||[]).filter(item=>item?.blob&&item.o?.id!==subject.o?.id).slice(0,2);
@@ -1425,7 +1427,7 @@ async function makePaletteBackground(palette){
   busy=true;$('generate').disabled=true;$('generate').innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>Generating…</span>';$('download').hidden=true;$('copyImage').hidden=true;$('feedback').hidden=true;$('feedbackNote').textContent='';$('finalCanvas').hidden=true;$('empty').hidden=false;$('empty').textContent='Preparing…';
   const modelVersion=$('imageModel')?.value||'1.2';const epoch=resetProgress();setStatus(`Preparing MądraTools Image Generator ${modelVersion}…`);
   try{
-    await trainingExamplesReady;const learnedExamples=relevantTrainingExamples(description);let brief=parseBrief(description),imageAnalysis=null;if(shouldUseGeminiImageAnalysis(description,brief)){setStatus('Analyzing prompt…');try{imageAnalysis=await interpretImagePrompt(description);}catch(error){const busyError=error instanceof Error&&/503|temporarily busy|high demand/i.test(error.message);if(busyError)setStatus('Gemini is busy; using local prompt analysis…');else console.warn('Gemini image analysis unavailable; using local prompt parsing.',error);}}else setStatus('Using local prompt analysis…');brief=mergeImageAnalysis(brief,imageAnalysis);if(!brief.subjects.length)throw new Error('Add an object or character to the prompt.');setStatus(`Found ${brief.subjects.length} requested object${brief.subjects.length===1?'':'s'}…`);
+    await trainingExamplesReady;const learnedExamples=relevantTrainingExamples(description);let brief=parseBrief(description),imageAnalysis=null;if(shouldUseGeminiImageAnalysis(description,brief)){setStatus('Analyzing prompt…');try{imageAnalysis=await interpretImagePrompt(description);}catch(error){const busyError=error instanceof Error&&/503|temporarily busy|high demand/i.test(error.message);if(busyError)setStatus('Gemini is busy; using local prompt analysis…');else console.warn('Gemini image analysis unavailable; using local prompt parsing.',error);}}else setStatus('Using local prompt analysis…');brief=mergeImageAnalysis(brief,imageAnalysis);if(!brief.subjects.length)throw new Error('Add an object or character to the prompt.');if(!isModernImageModel(modelVersion))brief.subjects=brief.subjects.slice(0,1);setStatus(`Found ${brief.subjects.length} requested object${brief.subjects.length===1?'':'s'}…`);
     await loadModels(epoch,modelVersion);startGenerationClock(epoch);setProgress(45,epoch);
     const target=brief.subjects[0];
     const query=[...(brief.searchTerms||[]),...brief.colors,...brief.details,target.en,...learnedExamples.slice(0,2).map(example=>example.description)].join(' ');
